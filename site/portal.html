@@ -171,7 +171,7 @@ const short=()=>S.coach&&Array.isArray(S.coach.shortlist)?S.coach.shortlist:[];
 const inShort=id=>short().includes(id);
 const fpos=j=>/^\d{1,3}(\.\d+)?% \d{1,3}(\.\d+)?%$/.test(j.fotoPos||"")?j.fotoPos:"50% 50%";
 const pic=(j,cls)=>{const u=safe(j.foto);return u?`<img src="${esc(u)}" alt="" loading="lazy" style="object-position:${fpos(j)}">`:esc(ini(j.nome));};
-function toast(m){const t=document.createElement("div");t.className="toast";t.setAttribute("role","status");t.textContent=m;$("#toast").replaceChildren(t);setTimeout(()=>t.remove(),2400);}
+function toast(m){if(window.hoop&&window.hoop.coachView&&/^Could not/.test(m))m="Coach view is read-only: nothing is saved.";const t=document.createElement("div");t.className="toast";t.setAttribute("role","status");t.textContent=m;$("#toast").replaceChildren(t);setTimeout(()=>t.remove(),2400);}
 function pool(){const g=(S.coach&&S.coach.genero)||"M";return S.jog.filter(j=>(j.genero||"M")===g&&j.nome);}
 const entOf=j=>j.anoEntrada?(j.semestre||"Fall")+" "+j.anoEntrada:"";
 function filters(){const F=S.F,nats=[...new Set(pool().map(j=>j.nacionalidade).filter(Boolean))].sort(),ents=[...new Set(pool().map(entOf).filter(Boolean))].sort((a,b)=>a.slice(-4).localeCompare(b.slice(-4))||b.localeCompare(a));

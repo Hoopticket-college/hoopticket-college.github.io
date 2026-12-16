@@ -13,8 +13,12 @@
   const REQUIRE = (me && me.dataset.require) || "none";
   const C = window.HOOP_CONFIG || {};
   const configured = C.supabaseUrl && !/YOUR-PROJECT/.test(C.supabaseUrl) && C.supabaseAnonKey && !/YOUR-ANON/.test(C.supabaseAnonKey);
+  // Coach view: an admin opens portal.html?view=<coach id> (or view=g:M / g:F) to see the portal as that coach does, read-only.
+  // The header only works for admins (checked in the database) and only for reading.
+  const VIEW = REQUIRE === "coach" ? (new URLSearchParams(location.search).get("view") || "").slice(0, 40) : "";
   const sb = configured && window.supabase
-    ? window.supabase.createClient(C.supabaseUrl, C.supabaseAnonKey, { auth: { flowType: "implicit", persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } })
+    ? window.supabase.createClient(C.supabaseUrl, C.supabaseAnonKey, { auth: { flowType: "implicit", persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+        global: VIEW ? { headers: { "x-coach-view": VIEW } } : {} })
     : null;
 
   const page = p => new URL(p, location.href).href;
@@ -42,9 +46,24 @@
     if (!st.profile) { await sb.auth.signOut(); location.replace(page("signin.html?e=noaccess")); return new Promise(() => {}); }
     const staff = st.profile.papel === "admin" || st.profile.papel === "intern";
     if (REQUIRE === "staff" && !staff) { location.replace(page(home[st.profile.papel] || "signin.html")); return new Promise(() => {}); }
+    if (REQUIRE === "coach" && VIEW && st.profile.papel === "admin") { st.coachView = VIEW; coachViewBanner(); return st; }
     if (REQUIRE === "coach" && st.profile.papel !== "coach") { location.replace(page(home[st.profile.papel] || "signin.html")); return new Promise(() => {}); }
     return st;
   })();
+
+  function coachViewBanner() {
+    const add = () => {
+      if (document.getElementById("coachViewBar")) return;
+      const d = document.createElement("div"); d.id = "coachViewBar"; d.setAttribute("role", "status");
+      d.style.cssText = "position:sticky;top:0;z-index:50;background:#0d0d10;color:#fff;padding:10px 16px;font:600 14px Archivo,sans-serif;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;border-bottom:3px solid #5070f0";
+      const t = document.createElement("span"); t.textContent = "Coach view · you see what " + (VIEW.startsWith("g:") ? (VIEW === "g:F" ? "a women's coach" : "a men's coach") : "this coach") + " sees. Read-only: nothing you click is saved.";
+      const a = document.createElement("a"); a.href = "dashboard.html"; a.textContent = "Back to the dashboard"; a.style.cssText = "color:#a0b2ff";
+      d.append(t);
+      if (VIEW.startsWith("g:")) { const o = document.createElement("a"); o.href = "portal.html?view=" + (VIEW === "g:F" ? "g:M" : "g:F"); o.textContent = VIEW === "g:F" ? "See the men's view" : "See the women's view"; o.style.cssText = "color:#a0b2ff"; d.append(o); }
+      d.append(a); document.body.prepend(d);
+    };
+    if (document.body) add(); else document.addEventListener("DOMContentLoaded", add);
+  }
 
   // Signed out in another tab, or session expired → back to sign-in.
   if (sb && REQUIRE !== "none") sb.auth.onAuthStateChange(ev => { if (ev === "SIGNED_OUT") location.replace(page("signin.html")); });
@@ -191,6 +210,11 @@
     if (!r.ok) { let m = "The PDF could not be made."; try { m = (await r.json()).error || m; } catch (e) {} throw new Error(m); }
     return await r.blob();
   }
+  async function readOnly() {
+    const bar = document.getElementById("coachViewBar");
+    if (bar) { bar.style.background = "#5070f0"; setTimeout(() => { bar.style.background = "#0d0d10"; }, 900); }
+    throw new Error("Coach view is read-only: nothing is saved.");
+  }
   async function rpc(fn, args) { const { data, error } = await sb.rpc(fn, args || {}); if (error) throw fail(error); return data; }
 
   window.hoop = {
@@ -227,12 +251,13 @@
       for (const id of plan.ids) { if (onStep) onStep(++n, plan.ids.length); pdfs[id] = await toB64(await previewPdf(id, treinadorId)); }
       return await callFn("send-profiles", { kind: "draft", treinadorId, pdfs });
     },
+    coachView: VIEW,
     portal: {
       me: () => rpc("portal_me"),
       players: () => rpc("portal_players"),
-      setShortlist: ids => rpc("portal_set_shortlist", { p_ids: ids }),
-      request: (ids, telefone, hora) => rpc("portal_request", { p_ids: ids, p_telefone: telefone, p_hora: hora }),
-      sendProfiles: ids => callFn("send-profiles", { ids })
+      setShortlist: ids => VIEW ? readOnly() : rpc("portal_set_shortlist", { p_ids: ids }),
+      request: (ids, telefone, hora) => VIEW ? readOnly() : rpc("portal_request", { p_ids: ids, p_telefone: telefone, p_hora: hora }),
+      sendProfiles: ids => VIEW ? readOnly() : callFn("send-profiles", { ids })
     }
   };
 })();

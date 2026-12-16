@@ -25,6 +25,7 @@ Everything user-facing is in English. Brand: blue #5070f0, black #0d0d10, white;
   - Final OK (admin only) → automatically puts a Gmail draft (one PDF per Final-OK player, grouped by need) in the GMAIL_USER Drafts folder via `send-profiles` kind "draft" (IMAP APPEND); "Make Gmail draft" on the banner remakes it. Nothing is sent; staff review, send and log.
   - Team (fits one screen): person cards (Everyone, admin, full view, interns A–Z; click to filter) + tabs Review / Steps / Late / Deadlines met / Settings (Access, Step timings, Coach owners).
 - `site/portal.html` – Coach Portal: coaches browse players, mark "I'm interested", request a PDF; requests show up in the dashboard (Portal requests).
+  Coach view (admin only, read-only): "Coach view" in the dashboard header (men's / women's) or in a coach's panel (that coach) opens `portal.html?view=<coach id | g:M | g:F>`; the shim sends header `x-coach-view`, which `portal_view_id()` honours only for admins and only in `portal_me` / `portal_players`.
 - `tools/pdf/build_pdf.py` – one-page-per-player coach PDF (HTML → PDF with headless Chrome). `build_email.py` – email HTML/text for the Gmail draft.
 - `tools/guide/build_guide.py` – the dashboard guide/presentation PDF.
 

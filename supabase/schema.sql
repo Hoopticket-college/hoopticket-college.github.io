@@ -93,12 +93,23 @@ create or replace function public.my_coach_id() returns text
 language sql stable security definer set search_path = public as $$
   select treinador_id from public.profiles where id = auth.uid() and papel = 'coach' $$;
 
+-- Coach view (admin only, read-only): an admin's dashboard opens the portal with the header x-coach-view =
+-- a coach id (see the portal exactly as that coach does) or "g:M" / "g:F" (a men's / women's coach with nothing saved yet).
+-- Only portal_me and portal_players use it; the portal's write functions keep using my_coach_id(), so an admin cannot act as a coach.
+create or replace function public.portal_view_id() returns text
+language sql stable security definer set search_path = public as $$
+  select coalesce(public.my_coach_id(),
+    case when public.is_admin() then nullif(left(coalesce(current_setting('request.headers', true), '{}')::json->>'x-coach-view', 40), '') end) $$;
+
 -- The coach's own record, only the fields the portal needs (no internal notes or contact history).
 create or replace function public.portal_me() returns jsonb
 language plpgsql stable security definer set search_path = public as $$
-declare cid text := public.my_coach_id(); d jsonb;
+declare cid text := public.portal_view_id(); d jsonb;
 begin
   if cid is null then raise exception 'Not a coach account' using errcode = '42501'; end if;
+  if cid like 'g:%' then
+    return jsonb_build_object('id', 'preview', 'nome', 'Coach view', 'universidade', 'Preview', 'genero', substr(cid, 3), 'shortlist', '[]'::jsonb, 'pedidosPortal', '[]'::jsonb);
+  end if;
   select data into d from public.docs where path = 'treinadores/' || cid;
   if d is null then return null; end if;
   return jsonb_build_object('id', cid) || jsonb_strip_nulls(jsonb_build_object(
@@ -113,10 +124,11 @@ end $$;
 -- Players as coaches see them: public profile fields only (no documents, contacts, full-game video or notes).
 create or replace function public.portal_players() returns setof jsonb
 language plpgsql stable security definer set search_path = public as $$
-declare cid text := public.my_coach_id(); g text;
+declare cid text := public.portal_view_id(); g text;
 begin
   if cid is null then raise exception 'Not a coach account' using errcode = '42501'; end if;
-  select coalesce(data->>'genero','M') into g from public.docs where path = 'treinadores/' || cid;
+  if cid like 'g:%' then g := substr(cid, 3);
+  else select coalesce(data->>'genero','M') into g from public.docs where path = 'treinadores/' || cid; end if;
   return query
     select jsonb_build_object('id', d.id) || (
       select coalesce(jsonb_object_agg(k, d.data->k), '{}'::jsonb)
@@ -231,6 +243,7 @@ grant select on public.profiles to authenticated;
 revoke all on function public.is_staff(), public.is_admin(), public.my_coach_id(), public.can_read(text), public.can_write(text,text), public.can_delete(text,text) from public, anon;
 grant execute on function public.is_staff(), public.is_admin(), public.can_read(text), public.can_write(text,text), public.can_delete(text,text) to authenticated;
 revoke all on function public.my_coach_id() from authenticated;
+revoke all on function public.portal_view_id() from public, anon, authenticated;
 
 -- ───────────────────────── Realtime (live updates in the dashboard) ─────────────────────────
 do $$ begin
