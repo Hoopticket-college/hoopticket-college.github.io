@@ -18,7 +18,7 @@ Everything user-facing is in English. Brand: blue #5070f0, black #0d0d10, white;
     Measurements are typed and shown in US units (ft'in, lbs) but stored in cm / kg (`altura`, `envergadura`, `peso`), so filters and old data keep working.
     Videos: `video` = first highlight, `videosExtra` = more highlights (Coach Portal + PDF), `fullGames` = full game links (only in the emailed PDF; `portal_players` sends coaches just `nFull`, the count). Old `videoFull` is read as a full game.
     English: `ingles` level (Native … None) + `inglesProva` diplomas / tests (old `engTest`/`engScore` shown as the test). Availability = `anoEntrada` + `semestre`.
-    For the coach PDF: `bio`, `premios` (awards, list of lines), `redes` (social media links), `passaporte` (passport / nationality). Page 2 of the PDF (awards, social media, contact card) appears only when there are awards or social links.
+    For the coach PDF: `bio`, `premios` (awards, list of lines), `redes` (social media links), `passaporte` (passport / nationality). The PDF is always one page per player: awards and social media fill the space left (what does not fit is left out).
     Our contact on the PDF footer: Team → Settings → "Our contact on the PDF" (`definicoes/contacto`: nome, cargo, email, telefone, site); without it the PDF shows the sending email.
     Reference & contact and Additional comments (`notas`) are staff only.
     Removed from the profile (old values stay in the data, not shown): Intended major, Placement, documents checklist, finances, dominant hand, injuries (shown inside Additional comments when that is empty), academics (GPA, high school, NCAA ID, SAT), club contract & amateurism.

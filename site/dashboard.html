@@ -1264,7 +1264,7 @@ async function fazerDraft(t){
   if (!window.hoop?.makeDraft) return;
   toast("Making the Gmail draft with the PDFs…");
   try {
-    const r = await window.hoop.makeDraft(t.id);
+    const r = await window.hoop.makeDraft(t.id, (i, n) => toast("Making PDF "+i+" of "+n+" for the Gmail draft…"));
     if (r && r.ok) toast("Gmail draft ready"+(r.to ? " for "+r.to : " (add the coach's email in Gmail)")+" · "+r.players+(r.players===1?" PDF":" PDFs")+". Open Gmail → Drafts.");
     else toast(r && r.reason === "not_configured" ? "Gmail is not connected yet (Gmail secrets missing)." : "The draft could not be made.");
   } catch (e) { toast(e.message || "The draft could not be made."); }

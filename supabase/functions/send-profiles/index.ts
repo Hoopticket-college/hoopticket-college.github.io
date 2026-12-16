@@ -3,7 +3,8 @@
 //   { ids: [...] }                           → coach: emails the players they just requested to their own login email
 //   { kind: "resend", treinadorId, ids? }    → staff: (re)sends a coach's requested players (default: those not emailed yet) to the coach's portal login (else the email on file)
 //   { kind: "preview", jogadorId, treinadorId? } → staff: returns the PDF itself, to check it before it goes out
-//   { kind: "draft", treinadorId }           → admin (after Final OK): puts a Gmail draft with one PDF per Final-OK player in the Drafts folder (IMAP), nothing is sent
+//   { kind: "draft", treinadorId, plan:true } → admin: the ids of the Final-OK players whose PDFs the draft needs
+//   { kind: "draft", treinadorId, pdfs:{id:base64} } → admin (after Final OK): puts a Gmail draft with those PDFs in the Drafts folder (IMAP), nothing is sent
 // Email goes through Gmail SMTP. Secrets (Edge Functions → Secrets): GMAIL_USER, GMAIL_APP_PASSWORD.
 // Until they are set, coach requests still reach the dashboard and the function answers { ok:false, reason:"not_configured" }.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
@@ -182,15 +183,26 @@ Deno.serve(async (req) => {
     if (!ok || !Array.isArray(ok.needs)) return out(400, { error: "This coach has no Final OK." });
     const allIds = [...new Set(ok.needs.flatMap((x: Doc) => (x.players || []).map(String)))] as string[];
     if (!allIds.length) return out(400, { error: "No players in the Final OK." });
+    // Step 1: say which PDFs are needed. The browser gets each one with kind "preview" (one PDF per call keeps
+    // every call under the Edge Function CPU limit), then sends them back here in step 2.
+    if (body.plan) return out(200, { ok: true, ids: allIds });
+    const given: Doc = body.pdfs && typeof body.pdfs === "object" ? body.pdfs : {};
     const { data: rowsD } = await admin.from("docs").select("id, data").in("path", allIds.map(id => "jogadores/" + id));
     const byId = new Map((rowsD || []).map(r => [r.id, r.data as Doc]));
     const groups = ok.needs.map((x: Doc) => ({ label: String(x.label || "Players"), players: (x.players || []).map((id: string) => byId.get(String(id))).filter(Boolean) as Doc[] })).filter((g: Doc) => g.players.length);
-    const uniq = allIds.map(id => byId.get(id)).filter(Boolean) as Doc[];
+    const okIds = allIds.filter(id => byId.has(id));
+    const uniq = okIds.map(id => byId.get(id)) as Doc[];
     if (!uniq.length) return out(404, { error: "Players not found." });
     if (!GMAIL_USER || !GMAIL_PASS) return out(200, { ok: false, reason: "not_configured" });
     const contact = await contactOf();
     const attachments = [];
-    for (const j of uniq) attachments.push({ filename: fileName(j.nome), content: Buffer.from(await pdfFor(j, coachD)), contentType: "application/pdf" });
+    for (const id of okIds) {
+      const b64 = String(given[id] || "");
+      if (!/^[A-Za-z0-9+/=]+$/.test(b64)) return out(400, { error: "A player's PDF is missing. Try again." });
+      const pdf = Buffer.from(b64, "base64");
+      if (pdf.subarray(0, 5).toString() !== "%PDF-") return out(400, { error: "A player's PDF is not valid. Try again." });
+      attachments.push({ filename: fileName(byId.get(id)!.nome), content: pdf, contentType: "application/pdf" });
+    }
     const toD = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(coachD.email || "").trim()) ? String(coachD.email).trim() : undefined;
     const labels = groups.map((g: Doc) => g.label).join(", ");
     const raw: Buffer = await new MailComposer({

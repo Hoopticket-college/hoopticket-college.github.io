@@ -57,7 +57,7 @@ export async function buildProfilePdf(lib, fontkit, { player: j, coach, date, as
     const cur = page.node.lookup(k); if (cur) cur.push(ref); else page.node.set(k, doc.context.obj([ref])); };
 
   // ── Header band ───────────────────────────────────────────────
-  const HB = 232;
+  const HB = 200;
   page.drawRectangle({ x: 0, y: Y(HB), width: W, height: HB, color: C.ink });
   page.drawRectangle({ x: 0, y: Y(HB + 5), width: W, height: 5, color: C.blue });
   round(M, 30, 118, 50, 8, C.white);
@@ -67,7 +67,7 @@ export async function buildProfilePdf(lib, fontkit, { player: j, coach, date, as
   text(date, W - M, 64, { font: ARC, size: 9, color: C.onInk, align: "right" });
 
   // Photo in a circle (same crop as the portal), initials if there is none.
-  const R = 62, cx = M + R, cy = Y(108 + R);
+  const R = 54, cx = M + R, cy = Y(92 + R);
   page.drawCircle({ x: cx, y: cy, size: R + 4, color: C.blue });
   let drew = false;
   if (photo && photo.bytes && photo.bytes.length > 8) {
@@ -94,7 +94,7 @@ export async function buildProfilePdf(lib, fontkit, { player: j, coach, date, as
   while ((lines.length > 2 || lines.some(l => OSW.widthOfTextAtSize(l, size) > NW)) && size > 20) { size -= 1; lines = wrap(String(j.nome || "").toUpperCase(), OSW, size, NW); }
   lines = lines.slice(0, 2);
   const lh = size * 1.08, blockH = lines.length * lh + 22 + 26;
-  let t = 108 + R - blockH / 2 + size * 0.85;
+  let t = 92 + R - blockH / 2 + size * 0.85;
   lines.forEach((l, i) => text(fit(l, OSW, size, NW), NX, t + i * lh, { font: OSW, size, color: C.white }));
   t += (lines.length - 1) * lh + 22;
   const a = age(j.nascimento);
@@ -103,14 +103,14 @@ export async function buildProfilePdf(lib, fontkit, { player: j, coach, date, as
     round(NX, t + 10, w, 20, 10, C.blue); text(s, NX + 10, t + 24, { font: OSW, size: 9, color: C.white, track: 1.2 }); }
 
   // ── Prepared for ──────────────────────────────────────────────
-  let top = HB + 30;
+  let top = HB + 26;
   const coachName = clean(coach && coach.nome).replace(/^TEMPLATE\s*/i, "");
   text("Prepared for " + [coachName ? "Coach " + coachName.replace(/^Coach\s*/i, "") : "", coach && coach.universidade].filter(Boolean).join(", "), M, top, { font: ARC, size: 9.5, color: C.muted });
 
   // ── Bio ────────────────────────────────────────────────────────
   const bio = wrap(String(j.bio || "").replace(/\s+/g, " "), ARC, 10.5, CW);
   if (bio.length) {
-    top += 26; text("ABOUT", M, top, { font: OSW, size: 11, color: C.ink, track: 1.2 });
+    top += 22; text("ABOUT", M, top, { font: OSW, size: 11, color: C.ink, track: 1.2 });
     const bl = bio.slice(0, 6); if (bio.length > 6) bl[5] = fit(bl[5] + " " + ELL, ARC, 10.5, CW);
     bl.forEach((l, i) => text(l, M, top + 18 + i * 14.5, { font: ARC, size: 10.5, color: C.ink }));
     top += 18 + (bl.length - 1) * 14.5;
@@ -120,11 +120,11 @@ export async function buildProfilePdf(lib, fontkit, { player: j, coach, date, as
   const st = [["PPG", f1(j.pts)], ["RPG", f1(j.reb)], ["APG", f1(j.ast)], ["GAMES", num(j.jogos)], ["FG%", num(j.fgp) != null ? num(j.fgp) + "%" : null], ["3PT%", num(j.tpp) != null ? num(j.tpp) + "%" : null]].filter(s => s[1] != null);
   top += 18;
   if (st.length) {
-    const g = 10, tw = (CW - g * (st.length - 1)) / st.length, th = 62;
+    const g = 10, tw = (CW - g * (st.length - 1)) / st.length, th = 52;
     st.forEach(([l, v], i) => { const x = M + i * (tw + g); round(x, top, tw, th, 8, i ? C.tile : C.blue);
-      text(String(v), x + tw / 2, top + 34, { font: OSW, size: 22, color: i ? C.ink : C.white, align: "center" });
-      text(l, x + tw / 2, top + 50, { font: ARCB, size: 8, color: i ? C.muted : C.white, align: "center", track: 0.8 }); });
-    top += th + 30;
+      text(String(v), x + tw / 2, top + 29, { font: OSW, size: 20, color: i ? C.ink : C.white, align: "center" });
+      text(l, x + tw / 2, top + 43, { font: ARCB, size: 8, color: i ? C.muted : C.white, align: "center", track: 0.8 }); });
+    top += th + 26;
   } else top += 12;
 
   // ── Two columns of facts ─────────────────────────────────────
@@ -132,7 +132,7 @@ export async function buildProfilePdf(lib, fontkit, { player: j, coach, date, as
   const LIM = H - 58 - 70 - 16;                               // nothing goes below the call-out
   const section = (col, y0, title, rows) => {
     rows = rows.filter(r => r[1] != null && String(r[1]).trim() !== "");
-    rows = rows.slice(0, Math.max(0, Math.floor((LIM - y0 - 26) / 22) + 1));
+    rows = rows.slice(0, Math.max(0, Math.floor((LIM - y0 - 26) / 20) + 1));
     if (!rows.length) return y0;
     const x = colX[col];
     text(title.toUpperCase(), x, y0, { font: OSW, size: 11, color: C.ink, track: 1.2 });
@@ -144,7 +144,7 @@ export async function buildProfilePdf(lib, fontkit, { player: j, coach, date, as
       ls.forEach((l, i) => text(l, x + colW, y + i * 13, { font: ARCB, size: 10, color: C.ink, align: "right" }));
       y += 13 * (ls.length - 1);
       page.drawRectangle({ x, y: Y(y + 8), width: colW, height: 0.6, color: C.line });
-      y += 22; });
+      y += 20; });
     return y + 14; };
   const lbs = kg => num(kg) ? Math.round(num(kg) * 2.20462) + " lbs" : "";
   // A list of lines (awards) with a bullet; clipped to the space left.
@@ -171,7 +171,7 @@ export async function buildProfilePdf(lib, fontkit, { player: j, coach, date, as
       text(fit(host.replace(/\/$/, ""), ARCB, 10, colW - 90) + "  >", x + colW, y, { font: ARCB, size: 10, color: C.blue, align: "right" });
       link(x, y - 12, colW, 18, u);
       page.drawRectangle({ x, y: Y(y + 8), width: colW, height: 0.6, color: C.line });
-      y += 22; }
+      y += 20; }
     return y + 14; };
   let yl = section(0, top, "Measurements", [["Height", feet(j.altura)], ["Wingspan", feet(j.envergadura)], ["Weight", lbs(j.peso)]]);
   yl = section(0, yl, "Basketball", [["Current team", j.clube], ["League", j.liga], ["National team", j.selecao], ["Second position", j.posicao2 ? POS_EN[j.posicao2] || j.posicao2 : ""]]);
@@ -179,6 +179,7 @@ export async function buildProfilePdf(lib, fontkit, { player: j, coach, date, as
   let yr = section(1, top, "Background", [["Passport", j.passaporte], ["English", j.ingles], ["Diplomas / tests", engT], ["Available", j.anoEntrada ? `${j.semestre || "Fall"} ${j.anoEntrada}` : ""]]);
 
   // Video: in the shorter column (the left one when the player has no other facts yet)
+  const yr0 = yr;
   const vc = (yl === top && yr === top) ? 0 : (yr <= yl ? 1 : 0); if (vc === 0) yr = yl;
   const vx = colX[vc];
   text("VIDEO", vx, yr, { font: OSW, size: 11, color: C.ink, track: 1.2 });
@@ -191,15 +192,23 @@ export async function buildProfilePdf(lib, fontkit, { player: j, coach, date, as
                 ...fg.map((u, i) => [u, fg.length > 1 ? `FULL GAME ${i + 1}` : "WATCH FULL GAME", C.soft, C.ink, C.ink])];
   if (!hl.length) { text("Season highlights available on request", vx, vy + 8, { font: ARC, size: 10, color: C.muted }); vy += 24; }
   // One button per row; when they do not all fit above the call-out, two per row with short labels.
-  const room = Math.max(0, Math.floor((H - 58 - 70 - 14 - vy + 8) / 36));
-  const two = btns.length > room, bw = two ? (colW - 8) / 2 : colW;
+  const room = Math.max(0, Math.floor((H - 58 - 70 - 14 - vy + 8) / 32));
+  const two = btns.length > 2 || btns.length > room, bw = two ? (colW - 8) / 2 : colW;
   btns.slice(0, two ? room * 2 : room).forEach(([u, label, bg, tri, fgc], i) => {
-    const bx = vx + (two ? (i % 2) * (bw + 8) : 0), by = vy + (two ? Math.floor(i / 2) : i) * 36;
+    const bx = vx + (two ? (i % 2) * (bw + 8) : 0), by = vy + (two ? Math.floor(i / 2) : i) * 32;
     if (two) label = label.replace("WATCH SEASON ", "").replace("WATCH ", "");
-    round(bx, by, bw, 28, 7, bg);
-    page.drawSvgPath("M 0 0 L 8 5 L 0 10 Z", { x: bx + 12, y: Y(by + 9), color: tri });
-    text(fit(label, OSW, 10, bw - 36), bx + 27, by + 18.5, { font: OSW, size: 10, color: fgc, track: 1 });
-    link(bx, by, bw, 28, u); });
+    round(bx, by, bw, 26, 7, bg);
+    page.drawSvgPath("M 0 0 L 8 5 L 0 10 Z", { x: bx + 12, y: Y(by + 8), color: tri });
+    text(fit(label, OSW, 10, bw - 36), bx + 27, by + 17.5, { font: OSW, size: 10, color: fgc, track: 1 });
+    link(bx, by, bw, 26, u); });
+
+  // Awards and social media go in the space left on this page (one page per player; what does not fit is left out).
+  const shown = Math.min(btns.length, two ? room * 2 : room);
+  const ends = [yl, yr0]; ends[vc] = vy + (two ? Math.ceil(shown / 2) : shown) * 32 + 14;
+  const awards = Array.isArray(j.premios) ? j.premios : [], socials = Array.isArray(j.redes) ? j.redes : [];
+  const shorter = () => ends[0] <= ends[1] ? 0 : 1;
+  let c = shorter(); ends[c] = list(colX[c], colW, ends[c], "Awards & honours", awards, LIM);
+  c = shorter(); ends[c] = social(colX[c], colW, ends[c], socials, LIM);
 
   // ── Call-out and footer ──────────────────────────────────────
   const FB = 58;
@@ -215,28 +224,6 @@ export async function buildProfilePdf(lib, fontkit, { player: j, coach, date, as
     if (ct.email) link(M, H - FB + 31, CW, 15, "mailto:" + ct.email);
     text("Confidential · prepared for this coach only", W - M, H - FB + 26, { font: ARC, size: 8.5, color: C.onInk, align: "right" }); };
   footer();
-
-  // ── Page 2 (only with awards or social media): awards, social media, how to reach us ──
-  const awards = Array.isArray(j.premios) ? j.premios : [], socials = Array.isArray(j.redes) ? j.redes : [];
-  if (awards.some(x => clean(x)) || socials.some(u => /^https:\/\//i.test(u || ""))) {
-    page = doc.addPage([W, H]);
-    page.drawRectangle({ x: 0, y: Y(86), width: W, height: 86, color: C.ink });
-    page.drawRectangle({ x: 0, y: Y(91), width: W, height: 5, color: C.blue });
-    text("PLAYER PROFILE · CONTINUED", M, 40, { font: OSW, size: 10, color: C.blueL, track: 1.6 });
-    text(fit(String(j.nome || "").toUpperCase(), OSW, 24, CW), M, 70, { font: OSW, size: 24, color: C.white });
-    const L2 = H - FB - 150;
-    let y = 130;
-    y = list(M, CW, y, "Awards & honours", awards, L2);
-    y = social(M, CW, y + 6, socials, L2);
-    // Contact card
-    const cy0 = Math.min(Math.max(y + 10, 300), H - FB - 140);
-    round(M, cy0, CW, 112, 12, C.soft);
-    text("TALK TO US ABOUT " + fit(String(j.nome || "this player").toUpperCase(), OSW, 12, CW - 200), M + 22, cy0 + 30, { font: OSW, size: 12, color: C.ink, track: 1 });
-    const rows = [[who, ""], [ct.email, ct.email ? "mailto:" + ct.email : ""], [ct.telefone, ct.telefone ? "tel:" + String(ct.telefone).replace(/[^+\d]/g, "") : ""], [site, ct.site || ""]].filter(r => r[0]);
-    rows.forEach(([v, u], i) => { const yy = cy0 + 54 + i * 16; text(v, M + 22, yy, { font: i ? ARCB : ARC, size: 10.5, color: u ? C.blue : C.ink }); if (u) link(M + 22, yy - 11, CW - 44, 15, u); });
-    if (!rows.length) text("Reply to the email this PDF came with.", M + 22, cy0 + 56, { font: ARC, size: 10.5, color: C.ink });
-    footer();
-  }
 
   doc.setTitle(clean(j.nome) + " · Hoopticket College");
   doc.setAuthor("Hoopticket College"); doc.setCreator("Hoopticket College");

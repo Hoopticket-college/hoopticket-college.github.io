@@ -218,7 +218,15 @@
       async remove(path) { const { error } = await sb.storage.from("documentos").remove([path]); if (error) throw fail(error); }
     },
     resendProfiles: (treinadorId, ids) => callFn("send-profiles", { kind: "resend", treinadorId, ids }),
-    makeDraft: treinadorId => callFn("send-profiles", { kind: "draft", treinadorId }),
+    // Gmail draft after Final OK: one PDF per call (CPU limit), then one call that puts them in Gmail → Drafts.
+    makeDraft: async (treinadorId, onStep) => {
+      const plan = await callFn("send-profiles", { kind: "draft", treinadorId, plan: true });
+      if (!plan || !plan.ok) return plan;
+      const toB64 = blob => new Promise((res, rej) => { const f = new FileReader(); f.onload = () => res(String(f.result).split(",")[1] || ""); f.onerror = rej; f.readAsDataURL(blob); });
+      const pdfs = {}; let n = 0;
+      for (const id of plan.ids) { if (onStep) onStep(++n, plan.ids.length); pdfs[id] = await toB64(await previewPdf(id, treinadorId)); }
+      return await callFn("send-profiles", { kind: "draft", treinadorId, pdfs });
+    },
     portal: {
       me: () => rpc("portal_me"),
       players: () => rpc("portal_players"),
