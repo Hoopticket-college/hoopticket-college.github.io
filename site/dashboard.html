@@ -512,7 +512,6 @@ function viewOverview(){
   const hojeL = fu.filter(x => (diasAte(x.d) <= 0 || pedido(x)) && (!soMeu || meuOuLivre(x))).sort((a,b) => (pedido(b) - pedido(a)) || (dono(b) - dono(a)) || a.d.localeCompare(b.d));
   const semC = ativos.filter(t => !histDe(t).length && (!soMeu || !donoCoach(t) || donoCoach(t) === S.uid));
   const jf = S.jog.map(j => ({j, f:faltaJog(j)})).filter(x => x.f.length).sort((a,b) => b.f.length - a.f.length);
-  const cf = S.trein.map(t => ({t, f:faltaCoach(t)})).filter(x => x.f.length);
   const st = (n,l,c,click) => el(click ? "button" : "div",{class:"stat sm",type:click?"button":null,onclick:click||null,style:click?"text-align:left;cursor:pointer;font:inherit;color:inherit":null}, el("span",{class:"l"},l), el("span",{class:"n",style:c?"color:"+c:""}, S.ready ? n : "—"));
   const fuRow = x => { const n = diasAte(x.d), pr = pedido(x);
     return el("div",{class:"lrow",style:"cursor:default"},
@@ -535,13 +534,11 @@ function viewOverview(){
       el("span",{}, el("b",{},"First contact · "+t.nome), el("span",{class:"meta"}, t.universidade || "")),
       S.canWrite ? el("button",{class:"btn sm primary",type:"button",onclick:()=>openContact(t)},"Log it") : el("span",{})))),
     el("span",{style:"display:flex;gap:6px;align-items:center"}, todoSw, hojeL.length + semC.length ? el("span",{class:"pill p-bad"}, hojeL.length + semC.length) : null));
-  const bGaps = box("Complete player info", "Profiles missing information. Tap one to fill it in.",
-    !jf.length && !cf.length ? vazio("Everything is complete.") :
-    el("div",{}, jf.map(x => el("button",{class:"lrow",type:"button",onclick:()=>openPlayer(x.j)},
-        el("span",{class:"pill p-acc"},"Player"), el("span",{}, el("b",{}, x.j.nome), el("span",{class:"miss"}, x.f.map(f => el("span",{class:"pill p-warn"}, f)))), el("span",{class:"meta"},"›"))),
-      cf.map(x => el("button",{class:"lrow",type:"button",onclick:()=>{ S.tSel = x.t.id; go("trein"); }},
-        el("span",{class:"pill p-info"},"Coach"), el("span",{}, el("b",{}, x.t.nome), el("span",{class:"miss"}, x.f.map(f => el("span",{class:"pill p-warn"}, f)))), el("span",{class:"meta"},"›")))),
-    jf.length + cf.length ? el("span",{class:"pill p-warn"}, jf.length + cf.length) : null);
+  const bGaps = box("Complete player info", "Player profiles missing information. Tap one to fill it in.",
+    !jf.length ? vazio("Every player profile is complete.") :
+    el("div",{}, jf.map(x => el("button",{class:"lrow",type:"button",style:"grid-template-columns:minmax(0,1fr) auto",onclick:()=>openPlayer(x.j)},
+        el("span",{}, el("b",{}, x.j.nome), el("span",{class:"miss"}, x.f.map(f => el("span",{class:"pill p-warn"}, f)))), el("span",{class:"meta"},"›")))),
+    jf.length ? el("span",{class:"pill p-warn"}, jf.length) : null);
   const bDead = Object.keys(S.prz).length ? box("Deadlines", "Days for each next step.",
     el("div",{class:"chips",style:"gap:6px"}, Object.entries(S.prz).map(([k,v]) => el("span",{class:"pill p-mute"}, k+" · "+v+"d")))) : null;
   const qa = S.canWrite ? el("div",{class:"qa sm"},
@@ -769,12 +766,6 @@ const meuNome = () => (AS_LABEL || "").split(/[\s@]/)[0] || (slotDe(S.uid) || {}
 function faltaJog(j){ const f = [];
   if (!j.posicao) f.push("position"); if (!j.foto) f.push("photo"); if (!j.altura) f.push("height"); if (!j.nascimento) f.push("date of birth");
   if (!j.video) f.push("season highlights"); if (num(j.pts) == null) f.push("stats");
-  return f; }
-function faltaCoach(t){ const f = [], k = etapaDe(t);
-  if (["committed","lost"].includes(k)) return f;
-  if (!t.email && !t.telefone) f.push("email or phone");
-  if (!histDe(t).length) f.push("first contact");
-  else if (SIDX(k) >= SIDX("needs") && !openNeeds(t).length && !needsDe(t).some(n => n.filled)) f.push("needs");
   return f; }
 function pickCoach(){
   if (!S.trein.length){ toast("Add the coach first"); return quickCoach(); }
