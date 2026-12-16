@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hoopticket College – Coach Portal</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Graduate&family=Oswald:wght@500;600;700&family=Archivo:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600&display=swap">
 <style>
 :root{--fg:#0d0d10;--muted:#5d6272;--line:#e1e5ef;--panel:#f5f7fc;--brand:#5070f0;--accent:#4563e6;--soft:#e3e9fd}
 *,*::before,*::after{box-sizing:border-box}
@@ -106,6 +106,7 @@ h1{margin:6px 0 0;font:700 34px/1 Oswald,sans-serif;letter-spacing:.02em;text-tr
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--fg);color:#fff;padding:10px 16px;border-radius:999px;font-weight:600;font-size:14px;z-index:9}
 @media (max-width:600px){.brand img{height:54px}h1{font-size:26px}.head h1{font-size:30px}}
 </style>
+<link rel="stylesheet" href="theme.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
 <script src="claude-shim.js" data-require="coach"></script>
@@ -113,7 +114,7 @@ h1{margin:6px 0 0;font:700 34px/1 Oswald,sans-serif;letter-spacing:.02em;text-tr
 <body>
 <div class="wrap">
   <header>
-    <div class="brand"><img src="logo.png" alt="Hoopticket College"><span class="sub">Coach<br>Portal</span></div>
+    <div class="brand"><img src="logo-dark.png" alt="Hoopticket College"><span class="sub">Coach<br>Portal</span></div>
     <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px"><div class="who" id="who">Loading…</div><a class="out" href="signin.html" data-signout>Sign out</a></div>
   </header>
   <div id="list" style="display:grid;gap:18px">

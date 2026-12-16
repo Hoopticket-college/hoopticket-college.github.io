@@ -7,180 +7,462 @@
 <meta name="description" content="Hoopticket College connects international basketball players with NCAA, NAIA and NJCAA programs. Coaches: free access to our player portal. Players: apply to play and study in the US.">
 <link rel="icon" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Graduate&family=Oswald:wght@600&family=Archivo:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600&display=swap">
 <style>
-:root{--brand:#5070f0;--ink:#0d0d10;--muted:#5d6272;--line:#e1e5ef;--panel:#f5f7fc;--bandmuted:#b8bfd6;--bad:#a1302b;--ok:#1d6b3a}
-*{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;font:16px/1.55 Archivo,system-ui,sans-serif;color:var(--ink);background:#fff}
-:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+:root{color-scheme:light dark;
+  --brand:#5070f0;--brandlt:#8ea2ff;--night:#05060d;--night2:#0b0d1a;
+  --bg:light-dark(#ffffff,#0b0c10);--ink:light-dark(#0d0d10,#f1f3f8);--muted:light-dark(#5d6272,#9ba1b2);
+  --line:light-dark(#e1e5ef,#262a35);--soft:light-dark(#eef1fd,#121626);--card:light-dark(#ffffff,#13151c);
+  --dim:#a3abc6;--bad:light-dark(#a1302b,#ff8a80);--badbg:light-dark(#f7dedc,#3a1714);--ok:light-dark(#1d6b3a,#7fe0a2);--okbg:light-dark(#dff3e6,#10291b);
+  --f:"Hanken Grotesk",system-ui,-apple-system,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{margin:0;font:17px/1.6 var(--f);color:var(--ink);background:var(--bg);overflow-x:clip}
+:focus-visible{outline:3px solid var(--brandlt);outline-offset:3px}
 [hidden]{display:none!important}
-.in{max-width:1160px;margin:0 auto;padding:0 20px}
+.in{max-width:1240px;margin:0 auto;padding:0 24px}
 a{color:inherit}
-.kick{font:600 12px Oswald,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--brand)}
-h1,h2,h3{font-family:Graduate,Georgia,serif;font-weight:400;text-transform:uppercase;margin:0;line-height:1.05}
-h2{font-size:clamp(26px,3.4vw,38px);margin:8px 0 12px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 22px;border-radius:10px;font:700 16px Archivo,sans-serif;text-decoration:none;border:2px solid transparent;cursor:pointer}
-.b1{background:var(--brand);color:#fff;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
-.b2{background:#fff;color:var(--ink)}
+h1,h2,h3{font-family:var(--f);font-weight:600;letter-spacing:-.035em;margin:0;line-height:1.02}
+h2{font-size:clamp(36px,5vw,64px);margin:14px 0 18px}
+.kick{font:600 14px var(--f);letter-spacing:.14em;text-transform:uppercase;color:var(--brand)}
+.kick::before{content:"[ ";color:var(--ink)}.kick::after{content:" ]";color:var(--ink)}
+.dark .kick::before,.dark .kick::after{color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 28px;font:600 16px var(--f);text-decoration:none;border:1.5px solid transparent;cursor:pointer;border-radius:0;transition:background .2s,color .2s,border-color .2s}
+.btn svg{width:18px;height:18px;transition:transform .2s}.btn:hover svg{transform:translateX(4px)}
+.b1{background:var(--brand);color:#fff}.b1:hover{background:#4361e8}
+.bl{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}.bl:hover{border-color:#fff;background:rgba(255,255,255,.06)}
 .btn[disabled]{opacity:.6;cursor:default}
-.ph{background:#fff3c4;border:1px dashed #c9a300;border-radius:6px;padding:0 6px;font-size:.85em;color:#6b5600;white-space:nowrap}
-/* top banner */
-.top{background:#fff;border-bottom:1px solid var(--line);padding:14px 0;position:sticky;top:0;z-index:5;box-shadow:0 2px 12px rgba(13,13,16,.06)}
-.top .in{display:flex;justify-content:space-between;align-items:center;gap:16px}
-.bd{display:flex;align-items:center;gap:18px;text-decoration:none}.bd img{height:72px;display:block}
-.bd small{font:600 12px Oswald,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);border-left:1px solid var(--line);padding-left:18px}
-.top nav{display:flex;align-items:center;gap:22px}.top nav a{color:var(--ink);text-decoration:none;font-weight:600}
-.top nav a.si{color:#fff;background:var(--ink);border-radius:8px;padding:9px 16px}
-/* two doors */
-.doors{display:grid;grid-template-columns:1fr 1fr;min-height:calc(100vh - 101px)}
-.door{position:relative;display:grid;align-content:center;padding:64px 56px 56px;gap:16px;overflow:hidden}
-.door.c{background:linear-gradient(160deg,#5070f0 0%,#3149b8 100%);color:#fff}
-.door.p{background:var(--ink);color:#fff}
-.door .kick{color:#dfe5ff}.door.p .kick{color:#a0b2ff}
-.door h1{font-size:clamp(32px,4.4vw,56px);max-width:12ch;position:relative}
-.door p{margin:0;max-width:40ch;font-size:18px;color:#e6eaff;position:relative}.door.p p{color:var(--bandmuted)}
-.door ul{margin:0;padding:0;list-style:none;display:grid;gap:8px;font-size:15px;position:relative}
-.door li::before{content:"✓";display:inline-block;width:22px;color:#fff;font-weight:700}.door.p li::before{color:var(--brand)}
-.door .btn{justify-self:start;position:relative}
-.ball{position:absolute;right:-120px;top:-120px;width:420px;height:420px;border-radius:50%;border:2px solid rgba(255,255,255,.14);pointer-events:none}
-.ball::before,.ball::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid rgba(255,255,255,.14);transform:scaleX(.45)}
-.ball::after{transform:scaleY(.45)}
-.strip{background:var(--panel);border-bottom:1px solid var(--line)}
-.strip .in{display:flex;justify-content:space-around;gap:20px;flex-wrap:wrap;padding:22px 20px;text-align:center;color:var(--muted);font-size:14px}
-.strip b{display:block;font:400 26px Graduate,serif;color:var(--ink)}
+.ph{background:#fff3c4;border:1px dashed #c9a300;border-radius:4px;padding:0 6px;font-size:.85em;color:#6b5600;white-space:nowrap}
+.dark{background:var(--night);color:#fff}
+
+/* photo with brand duotone: add hero.jpg / band.jpg next to this page and they appear tinted blue */
+.photo{position:absolute;inset:0;background:var(--night);overflow:hidden;z-index:-1}
+.pw{position:absolute;inset:0;background:#1a2a99}
+.pw img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.2) brightness(1.05);mix-blend-mode:luminosity}
+.hero .pw{left:36%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 35%);mask-image:linear-gradient(90deg,transparent,#000 35%)}
+.hero .pw img{object-position:40% 38%}
+.band .pw img{object-position:50% 58%}
+.photo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,6,13,.92) 0%,rgba(5,6,13,.55) 45%,rgba(5,6,13,.15) 75%),linear-gradient(0deg,rgba(5,6,13,.9) 0%,transparent 35%),rgba(80,112,240,.18);mix-blend-mode:normal}
+.photo .fb{position:absolute;inset:0;width:100%;height:100%}
+
+/* header */
+.top{position:absolute;left:0;right:0;top:0;z-index:10;color:#fff}
+.top .in{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:96px}
+.bd{display:flex;align-items:center;text-decoration:none}
+.bd span{display:inline-flex}.bd img{height:54px;width:auto;display:block}
+.top nav{display:flex;align-items:center;gap:6px}
+.top nav a{color:#fff;text-decoration:none;font:500 17px var(--f);padding:10px 14px;min-height:44px;display:inline-flex;align-items:center}
+.top nav a.nl:hover{color:var(--brandlt)}
+.top nav a.si{background:var(--brand);margin-left:10px;padding:10px 22px;font-weight:600}
+.top nav a.si:hover{background:#4361e8}
+
+/* hero */
+.hero{position:relative;isolation:isolate;min-height:max(100svh,640px);display:flex;align-items:flex-end;padding:140px 0 64px}
+.hero h1{font-size:clamp(44px,6.6vw,96px);max-width:14ch;margin:22px 0 26px}
+.hero .lead{font-size:clamp(18px,1.6vw,21px);color:#d4d9ec;max-width:44ch;margin:0 0 36px}
+.hero .row{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;flex-wrap:wrap}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.lvls{display:grid;gap:6px;text-align:right;color:var(--dim);font-size:15px}
+.lvls b{color:#fff;font-weight:600;font-size:22px;letter-spacing:-.01em}
+.scroll{display:inline-flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:600;margin-top:44px}
+.scroll svg{width:22px;height:22px;color:var(--brand);animation:bob 2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(5px)}}
+
+/* stats */
+.stats{border-top:1px solid rgba(255,255,255,.08)}
+.stats .in{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.stats .in>div{padding:40px 24px;color:var(--dim);font-size:15px;border-left:1px solid rgba(255,255,255,.08)}
+.stats .in>div:first-child{border-left:0;padding-left:0}
+.stats b{display:block;font:600 clamp(38px,4.4vw,60px)/1 var(--f);letter-spacing:-.04em;color:#fff;margin-bottom:10px}
+.stats .lv{font-size:clamp(22px,2.2vw,30px);padding-block:14px 6px}
+
+/* doors */
+.sec{padding:110px 0}
+.doors{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:40px}
+.door{position:relative;padding:44px 40px;display:grid;grid-row:span 5;grid-template-rows:subgrid;row-gap:16px;align-content:start;color:#fff;overflow:hidden;isolation:isolate}
+.door>*{align-self:start}.door .btn{align-self:end}
+.door.c{background:var(--brand)}
+.door.p{background:var(--night2)}
+.door .who{font:600 14px var(--f);letter-spacing:.14em;text-transform:uppercase;color:#dfe5ff}
+.door.p .who{color:var(--brandlt)}
+.door h3{font-size:clamp(32px,3.4vw,46px);max-width:11ch}
+.door p{margin:0;max-width:40ch;color:#e6eaff}.door.p p{color:var(--dim)}
+.door ul{margin:8px 0 18px;padding:0;list-style:none;display:grid;gap:0;border-top:1px solid rgba(255,255,255,.18)}
+.door li{padding:14px 0;border-bottom:1px solid rgba(255,255,255,.18);display:flex;justify-content:space-between;gap:16px}
+.door li::after{content:"→";opacity:.6}
+.door .btn{justify-self:start}
+.doors{row-gap:0}
+.door .wm{grid-row:1}
+.door.c .btn{background:#fff;color:var(--night)}.door.c .btn:hover{background:#e8ecff}
+.door .wm{position:absolute;right:-60px;bottom:-60px;width:300px;height:300px;z-index:-1;opacity:.14}
+
+/* how */
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:48px 0 0;padding:0;list-style:none;border-top:1px solid var(--line)}
+.how li{padding:32px 32px 0 0}
+.how li+li{padding-left:32px;border-left:1px solid var(--line)}
+.how .n{font:600 15px var(--f);color:var(--brand);letter-spacing:.1em;display:block;margin-bottom:28px}
+.how b{display:block;font-size:26px;font-weight:600;letter-spacing:-.02em;margin-bottom:10px}.how span{color:var(--muted)}
+
+/* about */
+.ab{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:56px;align-items:start}
+.ab .big{font-size:clamp(20px,1.9vw,24px);line-height:1.45;letter-spacing:-.01em;margin:0 0 18px}
+.ab p{color:var(--muted)}.ab .ph{white-space:normal;display:inline-block;padding:4px 8px}.ab .big{color:var(--ink)}
+.vals{display:grid;border-top:1px solid var(--line);margin-top:8px}
+.vals div{padding:22px 0;border-bottom:1px solid var(--line);display:grid;gap:4px}
+.vals b{font-size:20px;font-weight:600;letter-spacing:-.01em}.vals span{color:var(--muted)}
+.team{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px;margin-top:48px}
+.pp{display:flex;gap:18px;align-items:flex-start;padding:24px;background:var(--soft)}
+.av{flex:none;width:64px;height:64px;display:grid;place-items:center;background:var(--brand);color:#fff;font-size:26px;font-weight:600}
+.pp b{display:block;font-size:19px;font-weight:600}.pp>div>span{color:var(--brand);font-weight:600;font-size:15px}
+.pp p{margin:6px 0 0;color:var(--muted);font-size:15px}
+@media (max-width:900px){.ab{grid-template-columns:1fr;gap:24px}}
+
+/* band */
+.band{position:relative;isolation:isolate;min-height:560px;display:flex;align-items:center;overflow:hidden}
+.band .photo::after{background:linear-gradient(270deg,rgba(5,6,13,.92) 0%,rgba(5,6,13,.4) 55%,rgba(5,6,13,.25) 100%),rgba(80,112,240,.15)}
+.band .in{display:grid;grid-template-columns:1fr auto;gap:40px;align-items:end;width:100%}
+.band h2{font-size:clamp(56px,9vw,140px);line-height:.95;margin:0;text-align:right}
+.band .side{max-width:30ch;text-align:right;color:#d4d9ec;font-size:19px;justify-self:end}
+.band{padding-block:80px}
+.band .in{align-items:center;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}
+.band h2{font-size:clamp(52px,7vw,112px)}
+.stack{position:relative;width:min(520px,100%);aspect-ratio:1.25/1}
+.pc{position:absolute;width:48%;aspect-ratio:3/4.1;overflow:hidden;background:#0e1130;box-shadow:0 30px 60px rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.12);transition:transform .3s}
+.pc:nth-child(1){left:0;top:12%;transform:rotate(-8deg)}
+.pc:nth-child(2){left:52%;top:10%;transform:rotate(7deg)}
+.pc:nth-child(3){left:26%;top:0;z-index:2;transform:rotate(-1deg)}
+.stack:hover .pc:nth-child(1){transform:rotate(-11deg) translateX(-10px)}
+.stack:hover .pc:nth-child(2){transform:rotate(10deg) translateX(10px)}
+.ph2{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(90% 70% at 50% 30%,#3a4fb8 0%,#1b2259 55%,#0e1130 100%);overflow:hidden}
+.sil{position:absolute;left:50%;bottom:-8%;width:62%;aspect-ratio:1/1.25;transform:translateX(-50%);background:radial-gradient(circle at 50% 22%,rgba(142,162,255,.3) 0 17%,transparent 17.5%),radial-gradient(ellipse 50% 42% at 50% 92%,rgba(142,162,255,.24) 0 99%,transparent 100%)}
+.lk{position:relative;width:38px;height:38px;color:#fff;background:rgba(5,6,13,.55);border:1px solid rgba(255,255,255,.25);border-radius:50%;padding:8px;margin-top:-22%}
+.pos{position:absolute;left:12px;top:12px;background:var(--brand);color:#fff;font:600 12px var(--f);letter-spacing:.1em;padding:4px 10px}
+.pc .bar{position:absolute;left:0;right:0;bottom:0;padding:16px;background:linear-gradient(transparent,rgba(5,6,13,.96) 40%)}
+.pc .bar b{display:block;font-size:clamp(15px,1.6vw,19px);font-weight:600;letter-spacing:-.01em}
+.pc .bar span{font-size:13px;color:var(--dim);line-height:1.3;display:block}
+
 /* apply */
-.sec{padding:64px 0;border-top:1px solid var(--line)}
-.tabsw{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px;margin-top:18px}
-.tabsw button{padding:10px 20px;border-radius:999px;font:700 15px Archivo,sans-serif;cursor:pointer;border:0;background:none;color:var(--ink)}
-.tabsw button[aria-selected="true"]{background:var(--ink);color:#fff}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:24px;align-items:start}
-.form{border:1px solid var(--line);border-radius:18px;padding:26px;display:grid;gap:12px;align-content:start;background:#fff}
-.form h3{font-size:22px}
-.fg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.form label{display:grid;gap:4px;font:600 11px Oswald,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.form input,.form select{min-height:44px;border:1px solid var(--line);border-radius:9px;padding:0 12px;font:16px Archivo,sans-serif;color:var(--ink);background:#fff;width:100%}
-.form .chk{display:flex;gap:10px;align-items:flex-start;font:400 13px Archivo,sans-serif;letter-spacing:0;text-transform:none;color:var(--muted)}
-.chk input{min-height:0;width:18px;height:18px;margin-top:2px;flex:none}
+.apply{background:var(--soft)}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
+.tabsw{display:inline-flex;border:1.5px solid var(--ink)}
+.tabsw button{min-height:50px;padding:0 26px;font:600 16px var(--f);cursor:pointer;border:0;background:none;color:var(--ink)}
+.tabsw button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:40px;margin-top:36px;align-items:start}
+.form{padding:36px;display:grid;gap:16px;align-content:start;background:var(--card);border:1px solid var(--line)}
+.form h3{font-size:30px;margin-bottom:6px}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form label{display:grid;gap:6px;font:600 14px var(--f);color:var(--muted)}
+.form input,.form select{min-height:52px;border:0;border-bottom:1.5px solid var(--line);border-radius:0;padding:0 2px;font:17px var(--f);color:var(--ink);background:transparent;width:100%;transition:border-color .2s}
+.form input:focus,.form select:focus{outline:0;border-color:var(--brand)}
+.form select{background:var(--card)}
+.form .chk{display:flex;gap:12px;align-items:flex-start;font:400 15px var(--f);color:var(--muted)}
+.chk input{min-height:0;width:20px;height:20px;margin-top:3px;flex:none;accent-color:var(--brand)}
+.form .btn{width:100%;margin-top:8px}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-.err{background:#f7dedc;color:var(--bad);border-radius:10px;padding:10px 12px;font-weight:600;font-size:14px}
-.done{background:#dff3e6;color:var(--ok);border-radius:14px;padding:22px;display:grid;gap:6px}
-.done b{font:400 22px Graduate,serif;text-transform:uppercase}
-.side{display:grid;gap:18px}
-.shot{background:#1a1d27;border-radius:14px;padding:10px;box-shadow:0 10px 40px rgba(80,112,240,.18)}
-.shot img{display:block;width:100%;border-radius:8px}
-.shot figcaption{color:var(--bandmuted);font-size:12px;padding:8px 4px 0}
-.steps{list-style:none;margin:0;padding:0;display:grid;gap:12px}
-.steps li{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start}
-.steps .n{width:34px;height:34px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:700}
-.steps b{display:block}.steps span{color:var(--muted);font-size:15px}
-.faq{display:grid;grid-template-columns:1fr 1fr;gap:12px 28px;margin-top:22px}
-.faq div{border-top:1px solid var(--line);padding-top:14px}.faq b{display:block;margin-bottom:4px}.faq span{color:var(--muted);font-size:15px}
-footer{background:var(--ink);color:var(--bandmuted);padding:28px 0;font-size:14px}
-footer .in{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
+.err{background:var(--badbg);color:var(--bad);padding:12px 14px;font-weight:600;font-size:15px}
+.done{background:var(--okbg);color:var(--ok);padding:36px;display:grid;gap:8px}
+.done b{font-size:30px;font-weight:600;letter-spacing:-.02em}
+.aside{display:grid;gap:28px}
+.shot{background:var(--night);padding:12px;margin:0}
+.shot img{display:block;width:100%}
+.shot figcaption{color:var(--dim);font-size:14px;padding:10px 2px 2px}
+.steps{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.steps li{display:grid;grid-template-columns:52px 1fr;gap:12px;padding:20px 0;border-bottom:1px solid var(--line)}
+.steps .n{font-weight:600;color:var(--brand);letter-spacing:.08em}
+.steps b{display:block;font-size:19px;font-weight:600}.steps span{color:var(--muted);font-size:16px}
+
+/* faq */
+.faq{margin-top:36px;border-top:1px solid var(--line)}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:80px;font-size:clamp(19px,2vw,24px);font-weight:600;letter-spacing:-.015em}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-size:32px;font-weight:400;color:var(--brand);transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq p{margin:0 0 26px;color:var(--muted);max-width:70ch}
+.fq{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:48px}
+.fq .faq{margin-top:0}
+
+/* footer */
+footer{padding:96px 0 0}
+.fcols{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr));gap:40px;padding-bottom:72px}
+footer h4{margin:0 0 24px;font-size:20px;font-weight:600;letter-spacing:-.01em}
+footer p{color:var(--dim);margin:20px 0 0;max-width:40ch}
+footer .fl{display:grid;gap:14px;color:var(--dim)}
+footer .fl a{text-decoration:none;color:var(--dim)}footer .fl a:hover{color:#fff}
+.soc{display:flex;gap:10px;flex-wrap:wrap}
+.soc a{width:52px;height:52px;border-radius:50%;border:1px solid rgba(255,255,255,.18);display:grid;place-items:center;color:#fff;transition:border-color .2s,background .2s}
+.soc a:hover{background:var(--brand);border-color:var(--brand)}
+.soc svg{width:20px;height:20px}
+.legal{border-top:1px solid rgba(255,255,255,.1);padding:26px 0 30px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--dim);font-size:15px}
+.legal a{color:#fff;text-decoration:none}
+
 @media (max-width:900px){
-  .doors,.two,.faq{grid-template-columns:1fr}.door{padding:40px 22px 36px}.doors{min-height:0}
-  .bd img{height:48px}.bd small,.top nav a.nl{display:none}
+  .doors,.two,.how,.fq,.band .in{grid-template-columns:1fr}
+  .how li,.how li+li{padding:28px 0;border-left:0;border-bottom:1px solid var(--line)}
+  .stats .in{grid-template-columns:1fr 1fr}.stats .in>div{padding-left:0}.stats .in>div:nth-child(even){padding-left:24px}.stats .in>div:nth-child(3){border-left:0}.stats .in>div:nth-child(n+3){border-top:1px solid rgba(255,255,255,.08)}
+  .fcols{grid-template-columns:1fr 1fr}.fcols>div:first-child{grid-column:1/-1}
+  .top nav a.nl{display:none}.lvls{text-align:left}
+  .band h2,.band .side{text-align:left;justify-self:start}
+  .door{min-height:0}
 }
-@media (max-width:520px){.fg{grid-template-columns:1fr}.form{padding:20px}}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media (max-width:520px){.fg{grid-template-columns:1fr}.form{padding:24px}.bd img{height:36px}.tabsw{width:100%}.tabsw button{flex:1;padding:0 10px}.fcols{grid-template-columns:1fr}.sec{padding:80px 0}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+
+/* ── hoopticket.com look: light titles, lined labels, pill buttons, numbers ── */
+:root{--sg:"Space Grotesk",var(--f)}
+h1,h2,h3{font-weight:300;letter-spacing:-.03em;line-height:1.04}
+.hero h1{font-weight:300}
+.door h3{font-weight:400}
+.band h2{font-weight:300}
+/* label: a thin rule, a short strong segment, small grey caps */
+.kick{position:relative;display:block;padding-top:16px;border-top:1px solid var(--line);font:500 14px var(--sg);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.kick::before{content:"";position:absolute;left:0;top:-1px;width:56px;height:1px;background:var(--ink)}
+.kick::after{content:none}
+.dark .kick,.hero .kick{border-top-color:rgba(255,255,255,.16);color:#c9cede}
+.dark .kick::before,.hero .kick::before{background:#fff}
+.door .who{font:500 14px var(--sg);letter-spacing:.06em}
+.how .n,.steps .n,.pos{font-family:var(--sg)}
+/* pill buttons: white on dark, black on light */
+.btn{border-radius:999px;min-height:52px;padding:0 30px;font-weight:500}
+.hero .b1,.door .btn,.band .btn{background:#fff;color:var(--night);border-color:#fff}
+.hero .b1:hover,.door .btn:hover{background:#e9ebf2}
+.bl{border-color:rgba(255,255,255,.55)}
+.form .btn,.b1{background:var(--ink);color:var(--bg)}
+.form .btn:hover{background:#2a2d38}
+.hero .b1{background:#fff;color:var(--night)}
+.door.p .btn{background:#fff;color:var(--night)}
+.top nav a.si{background:#fff;color:var(--night);border-radius:999px;padding:10px 24px;font:500 15px var(--sg);letter-spacing:.06em;text-transform:uppercase}
+.top nav a.si:hover{background:#e9ebf2}
+.tabsw{border-radius:999px;overflow:hidden}
+.more{display:inline-flex;align-items:center;gap:14px;padding:8px 0;font:500 14px var(--sg);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;border-bottom:1px solid currentColor}
+.more::after{content:"→";transition:transform .2s}.more:hover::after{transform:translateX(4px)}
+/* numbers, like "HoopTicket in Numbers" */
+.nums{padding:96px 0 104px}
+.nums .hd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:end;margin-bottom:56px}
+.nums h2{margin:14px 0 0;font-size:clamp(36px,4.6vw,60px)}
+.nums .hd p{color:var(--dim);margin:0;max-width:44ch}
+.nums ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid rgba(255,255,255,.14)}
+.nums li{display:flex;align-items:baseline;gap:14px;padding:34px 24px 0 0}
+.nums li+li{padding-left:24px;border-left:1px solid rgba(255,255,255,.14)}
+.nums b{font:300 clamp(52px,6vw,88px)/1 var(--f);letter-spacing:-.05em;color:#fff}
+.nums b.lv{font-size:clamp(24px,2.4vw,34px);letter-spacing:-.02em;line-height:1.15}
+.nums span{color:var(--dim);font-size:15px;line-height:1.3}
+.nums .ph{font-size:.5em;vertical-align:middle}
+@media (max-width:900px){.nums .hd{grid-template-columns:1fr;gap:16px}.nums ul{grid-template-columns:1fr 1fr}.nums li,.nums li+li{padding:28px 16px 24px 0;border-left:0;border-bottom:1px solid rgba(255,255,255,.14)}.nums li{flex-direction:column;gap:6px}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="ar" viewBox="0 0 20 20"><path d="M4 10h11m-4-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="dn" viewBox="0 0 24 24"><path d="M12 3v17m-6-6 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="ballwm" viewBox="0 0 100 100"><g fill="none" stroke="currentColor" stroke-width="3"><circle cx="50" cy="50" r="47"/><path d="M3 50h94M50 3v94M17 16c15 15 15 53 0 68M83 16c-15 15-15 53 0 68"/></g></symbol>
+  <!-- Fallback until real photos are added: a close, side-lit ball in the brand tint -->
+  <symbol id="ballph" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <radialGradient id="lit" cx="72%" cy="30%" r="70%"><stop offset="0" stop-color="#6f86ff"/><stop offset=".35" stop-color="#2b3c9e"/><stop offset=".7" stop-color="#0c1340"/><stop offset="1" stop-color="#05060d"/></radialGradient>
+      <radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#5070f0" stop-opacity=".35"/><stop offset="1" stop-color="#5070f0" stop-opacity="0"/></radialGradient>
+      <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+      <clipPath id="bc"><circle cx="1130" cy="470" r="520"/></clipPath>
+    </defs>
+    <rect width="1600" height="900" fill="#05060d"/>
+    <circle cx="1130" cy="470" r="760" fill="url(#glow)"/>
+    <circle cx="1130" cy="470" r="520" fill="url(#lit)"/>
+    <g clip-path="url(#bc)"><circle cx="1130" cy="470" r="520" fill="#fff" filter="url(#grain)"/>
+      <g fill="none" stroke="#04050c" stroke-width="16" stroke-linecap="round" opacity=".9">
+        <path d="M610 470h1040"/><path d="M1130 -50v1040"/>
+        <path d="M790 60c170 170 170 650 0 820"/><path d="M1470 60c-170 170-170 650 0 820"/>
+      </g></g>
+    <circle cx="1130" cy="470" r="520" fill="none" stroke="#8ea2ff" stroke-opacity=".35" stroke-width="3"/>
+  </symbol>
+</svg>
+
 <header class="top"><div class="in">
-  <a class="bd" href="#"><img src="logo.png" alt="Hoopticket College"><small>International basketball recruiting</small></a>
-  <nav><a class="nl" href="#apply" data-tab="coach">For coaches</a><a class="nl" href="#apply" data-tab="player">For players</a><a class="si" id="signin" href="signin.html">Sign in</a></nav>
+  <a class="bd" href="#"><span><img src="logo-dark.png" alt="Hoopticket College"></span></a>
+  <nav><a class="nl" href="#apply" data-tab="coach">For coaches</a><a class="nl" href="#apply" data-tab="player">For players</a><a class="nl" href="#how">How it works</a><a class="nl" href="#about">About us</a><a class="nl" href="#faq">FAQ</a><a class="si" id="signin" href="signin.html">Sign in</a></nav>
 </div></header>
 
 <main>
-<section class="doors">
-  <div class="door c"><div class="ball"></div>
-    <div class="kick">For college coaches</div>
-    <h1>Recruit international talent</h1>
-    <p>A free, private portal with the players we represent. Filter, shortlist, and get the profiles by email.</p>
-    <ul><li>Measurements, stats, academics and video</li><li>One-page PDF per player</li><li>A call from our agent in 1–2 business days</li></ul>
-    <a class="btn b2" href="#apply" data-tab="coach">Request Coach Portal access →</a>
-  </div>
-  <div class="door p"><div class="ball"></div>
-    <div class="kick">For players</div>
-    <h1>Play and study in the US</h1>
-    <p>We find the college that fits your game, your grades and your budget, and guide you all the way to campus.</p>
-    <ul><li>Evaluation of your film, grades and English</li><li>Presented only to programs that fit you</li><li>Help with eligibility, visa and travel</li></ul>
-    <a class="btn b1" href="#apply" data-tab="player">Apply as a player →</a>
+<section class="hero dark">
+  <div class="photo"><div class="pw"><img src="hero.jpg" alt=""></div></div>
+  <div class="in" style="width:100%">
+    <div class="kick">International basketball recruiting</div>
+    <h1>We bring international players to US college basketball</h1>
+    <div class="row">
+      <div>
+        <p class="lead">Players: we help you find a US college where you can play and study. Coaches: find international players for free.</p>
+        <div class="cta">
+          <a class="btn b1" href="#apply" data-tab="coach">I'm a coach <svg><use href="#ar"/></svg></a>
+          <a class="btn bl" href="#apply" data-tab="player">I'm a player <svg><use href="#ar"/></svg></a>
+        </div>
+      </div>
+    </div>
+    <a class="scroll" href="#start"><svg><use href="#dn"/></svg>Scroll to learn more</a>
   </div>
 </section>
-<div class="strip"><div class="in"><div><b><span class="ph">XX</span></b>players placed</div><div><b><span class="ph">XX</span></b>partner colleges</div><div><b><span class="ph">XX</span></b>countries</div><div><b>NCAA · NAIA · NJCAA</b>all levels</div></div></div>
 
-<section class="sec" id="apply" style="border-top:0"><div class="in">
-  <div class="kick">Apply</div><h2>Tell us who you are</h2>
-  <div class="tabsw" role="tablist" aria-label="I am">
-    <button type="button" role="tab" id="t-coach" aria-controls="p-coach" aria-selected="true">I'm a coach</button>
-    <button type="button" role="tab" id="t-player" aria-controls="p-player" aria-selected="false">I'm a player</button>
+<section class="nums dark" id="start"><div class="in">
+  <div class="hd">
+    <div><div class="kick">Company</div><h2>Hoopticket College in numbers</h2></div>
+    <p>International players, US college programs and one team in between, from the first video to the first day on campus.</p>
+  </div>
+  <ul>
+    <li><b><span class="ph">XX</span></b><span>Players<br>placed</span></li>
+    <li><b><span class="ph">XX</span></b><span>Partner<br>colleges</span></li>
+    <li><b><span class="ph">XX</span></b><span>Countries</span></li>
+    <li><b class="lv">NCAA<br>NAIA · NJCAA</b><span>All<br>levels</span></li>
+  </ul>
+</div></section>
+
+<section class="sec"><div class="in">
+  <div class="kick">Two ways in</div><h2>Built for coaches and players</h2>
+  <div class="doors">
+    <div class="door c"><svg class="wm" aria-hidden="true"><use href="#ballwm"/></svg>
+      <div class="who">For college coaches</div>
+      <h3>Recruit international talent</h3>
+      <p>A free, private portal with the players we represent. Filter, shortlist, and get the profiles by email.</p>
+      <ul><li>Measurements, stats, academics and video</li><li>A ready-to-share PDF résumé for every player</li><li>A call from our agent in 1–2 business days</li></ul>
+      <a class="btn" href="#apply" data-tab="coach">Request Coach Portal access <svg><use href="#ar"/></svg></a>
+    </div>
+    <div class="door p"><svg class="wm" aria-hidden="true" style="color:#5070f0"><use href="#ballwm"/></svg>
+      <div class="who">For players</div>
+      <h3>Play and study in the US</h3>
+      <p>We find the college that fits your game, your grades and your budget, and guide you all the way to campus.</p>
+      <ul><li>Evaluation of your film, grades and English</li><li>Presented only to programs that fit you</li><li>Help with eligibility, visa and travel</li></ul>
+      <a class="btn b1" href="#apply" data-tab="player">Apply as a player <svg><use href="#ar"/></svg></a>
+    </div>
+  </div>
+</div></section>
+
+<section class="sec" id="how" style="padding-top:0"><div class="in">
+  <div class="kick">How it works</div><h2>From highlights to campus</h2>
+  <ol class="how">
+    <li><span class="n">01</span><b>Players apply</b><span>Details, grades and a highlights link. We evaluate film, academics and English.</span></li>
+    <li><span class="n">02</span><b>Coaches browse</b><span>Verified coaches filter our players by position, size and level, and request profiles.</span></li>
+    <li><span class="n">03</span><b>We handle the rest</b><span>We connect player and coach, and help with offers, eligibility, visa and travel.</span></li>
+  </ol>
+</div></section>
+
+<section class="sec about" id="about" style="padding-top:0"><div class="in">
+  <div class="ab">
+    <div>
+      <div class="kick">About us</div><h2>Who we are</h2>
+      <p class="big">Hoopticket College is an international basketball recruiting agency. We work with players who want to play college basketball in the US, and with the college coaches who recruit them.</p>
+      <p><span class="ph">Founded in YEAR in CITY. One or two lines on your background in basketball and why you started Hoopticket.</span></p>
+      <a class="more" href="#apply" data-tab="player" style="margin-top:12px">Work with us</a>
+    </div>
+    <div class="vals">
+      <div><b>Free for coaches</b><span>Coaches never pay to see or request our players.</span></div>
+      <div><b>The right fit, not any fit</b><span>We only present players to programs where they can play and graduate.</span></div>
+      <div><b>One team, start to finish</b><span>The same people from the first video to the first day on campus.</span></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band dark">
+  <div class="photo"><div class="pw"><img src="band.jpg" alt=""></div></div>
+  <div class="in">
+    <div class="stack" id="stack" aria-label="Player profiles, visible to verified coaches"></div>
+    <div><h2>With you at<br>every step</h2><p class="side" style="margin:24px 0 0 auto">Film, grades, English test, offers, visa and travel. One team, from your first video to your first day on campus.</p></div>
+  </div>
+</section>
+
+<section class="sec apply" id="apply"><div class="in">
+  <div class="head">
+    <div><div class="kick">Apply</div><h2>Tell us who you are</h2></div>
+    <div class="tabsw" role="tablist" aria-label="I am">
+      <button type="button" role="tab" id="t-coach" aria-controls="p-coach" aria-selected="true">I'm a coach</button>
+      <button type="button" role="tab" id="t-player" aria-controls="p-player" aria-selected="false">I'm a player</button>
+    </div>
   </div>
 
   <div class="two" id="p-coach" role="tabpanel" aria-labelledby="t-coach">
     <form class="form" id="f-coach" novalidate>
       <h3>Coach Portal access</h3>
-      <div class="fg"><label>Full name<input name="nome" required autocomplete="name"></label>
-        <label>Role<select name="cargo"><option>Head Coach</option><option>Assistant Coach</option></select></label></div>
-      <div class="fg"><label>College<input name="universidade" required autocomplete="organization"></label>
-        <label>Division<select name="divisao"><option>NCAA D1</option><option>NCAA D2</option><option>NCAA D3</option><option>NAIA</option><option>NJCAA (JUCO)</option><option>Prep School</option><option>Other</option></select></label></div>
-      <div class="fg"><label>Team<select name="genero"><option value="M">Men's</option><option value="F">Women's</option></select></label>
-        <label>Phone<input name="telefone" type="tel" autocomplete="tel"></label></div>
-      <label>School email<input name="email" type="email" required autocomplete="email"></label>
+      <div class="fg"><label>Full name<input id="c-nome" name="nome" required autocomplete="name"></label>
+        <label>Role<select id="c-cargo" name="cargo"><option>Head Coach</option><option>Assistant Coach</option></select></label></div>
+      <div class="fg"><label>College<input id="c-uni" name="universidade" required autocomplete="organization"></label>
+        <label>Division<select id="c-div" name="divisao"><option>NCAA D1</option><option>NCAA D2</option><option>NCAA D3</option><option>NAIA</option><option>NJCAA (JUCO)</option><option>Prep School</option><option>Other</option></select></label></div>
+      <div class="fg"><label>Program<select id="c-gen" name="genero"><option value="M">Men's</option><option value="F">Women's</option></select></label>
+        <label>Phone<input id="c-tel" name="telefone" type="tel" autocomplete="tel"></label></div>
+      <label>School email<input id="c-email" name="email" type="email" required autocomplete="email"></label>
       <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
-      <label class="chk"><input type="checkbox" name="consent"> <span>I agree that Hoopticket College stores these details and contacts me about players. <a href="privacy.html">Privacy policy</a></span></label>
+      <label class="chk"><input id="c-consent" type="checkbox" name="consent"> <span>I agree that Hoopticket College stores these details and contacts me about players. <a href="privacy.html">Privacy policy</a></span></label>
       <div class="err" role="alert" hidden></div>
       <button class="btn b1" type="submit">Request access</button>
     </form>
-    <div class="side">
-      <figure class="shot" style="margin:0"><img src="portal-preview.jpg" alt="The Coach Portal: filter players and mark the ones you are interested in"><figcaption>The Coach Portal · sample data</figcaption></figure>
-      <ol class="steps"><li><span class="n">1</span><div><b>We confirm you</b><span>We check that you coach at a college program.</span></div></li>
-        <li><span class="n">2</span><div><b>You get your login</b><span>By email. Create a password and start browsing.</span></div></li></ol>
+    <div class="aside">
+      <figure class="shot"><img src="portal-preview.jpg" alt="The Coach Portal: filter players and mark the ones you are interested in"><figcaption>The Coach Portal after sign-in · sample data</figcaption></figure>
+      <ol class="steps"><li><span class="n">01</span><div><b>We confirm you</b><span>We check that you coach at a college program.</span></div></li>
+        <li><span class="n">02</span><div><b>You get your login</b><span>By email. Create a password and start browsing.</span></div></li></ol>
     </div>
   </div>
 
   <div class="two" id="p-player" role="tabpanel" aria-labelledby="t-player" hidden>
     <form class="form" id="f-player" novalidate>
       <h3>Player application</h3>
-      <div class="fg"><label>Full name<input name="nome" required autocomplete="name"></label>
-        <label>Date of birth<input name="nascimento" type="date" required></label></div>
-      <div class="fg"><label>Position<select name="posicao"><option value="PG">PG · Point guard</option><option value="SG">SG · Shooting guard</option><option value="SF">SF · Small forward</option><option value="PF">PF · Power forward</option><option value="C">C · Center</option></select></label>
-        <label>Height (cm)<input name="altura" inputmode="numeric" placeholder="e.g. 195"></label></div>
-      <div class="fg"><label>Team<select name="genero"><option value="M">Men's</option><option value="F">Women's</option></select></label>
-        <label>Nationality<input name="nacionalidade" autocomplete="country-name"></label></div>
-      <label>Current club<input name="clube"></label>
-      <label>Highlights link (YouTube)<input name="video" type="url" placeholder="https://youtu.be/…"></label>
-      <div class="fg"><label>Email<input name="email" type="email" required autocomplete="email"></label>
-        <label>Phone / WhatsApp<input name="telefone" type="tel" autocomplete="tel"></label></div>
-      <label>Parent or guardian email (if under 18)<input name="emailPais" type="email"></label>
+      <div class="fg"><label>Full name<input id="p-nome" name="nome" required autocomplete="name"></label>
+        <label>Date of birth<input id="p-nasc" name="nascimento" type="date" required></label></div>
+      <div class="fg"><label>Position<select id="p-pos" name="posicao"><option value="PG">PG · Point guard</option><option value="SG">SG · Shooting guard</option><option value="SF">SF · Small forward</option><option value="PF">PF · Power forward</option><option value="C">C · Center</option></select></label>
+        <label>Height (cm)<input id="p-alt" name="altura" inputmode="numeric" placeholder="e.g. 195"></label></div>
+      <div class="fg"><label>Program<select id="p-gen" name="genero"><option value="M">Men's</option><option value="F">Women's</option></select></label>
+        <label>Nationality<input id="p-nac" name="nacionalidade" autocomplete="country-name"></label></div>
+      <label>Current club<input id="p-clube" name="clube"></label>
+      <label>Highlights link (YouTube)<input id="p-video" name="video" type="url" placeholder="https://youtu.be/…"></label>
+      <div class="fg"><label>Email<input id="p-email" name="email" type="email" required autocomplete="email"></label>
+        <label>Phone / WhatsApp<input id="p-tel" name="telefone" type="tel" autocomplete="tel"></label></div>
+      <label>Parent or guardian email (if under 18)<input id="p-pais" name="emailPais" type="email"></label>
       <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
-      <label class="chk"><input type="checkbox" name="consent"> <span>I agree that Hoopticket College stores my data to evaluate me. If I'm under 18, my parent or guardian agrees too. <a href="privacy.html">Privacy policy</a></span></label>
+      <label class="chk"><input id="p-consent" type="checkbox" name="consent"> <span>I agree that Hoopticket College stores my data to evaluate me. If I'm under 18, my parent or guardian agrees too. <a href="privacy.html">Privacy policy</a></span></label>
       <div class="err" role="alert" hidden></div>
       <button class="btn b1" type="submit">Send my application</button>
     </form>
-    <div class="side">
-      <ol class="steps"><li><span class="n">1</span><div><b>Apply</b><span>Your details and your highlights.</span></div></li>
-        <li><span class="n">2</span><div><b>Evaluation</b><span>We look at your film, grades and English, then call you.</span></div></li>
-        <li><span class="n">3</span><div><b>To the right programs</b><span>We present you to coaches who need your profile, and help with offers, eligibility, visa and travel.</span></div></li></ol>
+    <div class="aside">
+      <ol class="steps"><li><span class="n">01</span><div><b>Apply</b><span>Your details and your highlights.</span></div></li>
+        <li><span class="n">02</span><div><b>Evaluation</b><span>We look at your film, grades and English, then call you.</span></div></li>
+        <li><span class="n">03</span><div><b>To the right programs</b><span>We present you to coaches who need your profile, and help with offers, eligibility, visa and travel.</span></div></li></ol>
     </div>
   </div>
 </div></section>
 
-<section class="sec" id="faq"><div class="in">
-  <div class="kick">FAQ</div><h2>Questions</h2>
+<section class="sec" id="faq"><div class="in fq">
+  <div><div class="kick">FAQ</div><h2>Questions</h2></div>
   <div class="faq">
-    <div><b>Is the Coach Portal free for coaches?</b><span>Yes. Coaches never pay to see or request players.</span></div>
-    <div><b>What does it cost a player?</b><span><span class="ph">Your terms here</span></span></div>
-    <div><b>Do players need good grades?</b><span>Yes. We check graduation, grades and the English test first.</span></div>
-    <div><b>Who sees my data?</b><span>Only our team. Coaches see a profile only after the player agrees.</span></div>
+    <details><summary>Is the Coach Portal free for coaches?</summary><p>Yes. Coaches never pay to see or request players.</p></details>
+    <details><summary>What does it cost a player?</summary><p><span class="ph">Your terms here</span></p></details>
+    <details><summary>Do players need good grades?</summary><p>Yes. We check graduation, grades and the English test first.</p></details>
+    <details><summary>Who sees my data?</summary><p>Only our team. Coaches see a profile only after the player agrees.</p></details>
   </div>
 </div></section>
 </main>
-<footer><div class="in"><span><b style="color:#fff;letter-spacing:.12em">HOOPTICKET COLLEGE</b> · International basketball recruiting for US colleges</span><span><a href="privacy.html">Privacy</a> · <a href="signin.html">Sign in</a></span></div></footer>
+
+<footer class="dark"><div class="in">
+  <div class="fcols">
+    <div><a class="bd" href="#"><span><img src="logo-dark.png" alt="Hoopticket College"></span></a>
+      <p>Hoopticket College connects international basketball players with US college programs, from the first evaluation to the first day on campus.</p></div>
+    <div><h4>Contact</h4><div class="fl"><span><span class="ph">your@email</span></span><span><span class="ph">Your phone</span></span></div></div>
+    <div><h4>Links</h4><div class="fl"><a href="#apply" data-tab="coach">For coaches</a><a href="#apply" data-tab="player">For players</a><a href="#how">How it works</a><a href="#about">About us</a><a href="#faq">FAQ</a><a href="privacy.html">Privacy</a></div></div>
+    <div><h4>Get in touch</h4><div class="soc">
+      <a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor"/></svg></a>
+      <a href="#" aria-label="YouTube"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg></a>
+      <a href="#" aria-label="LinkedIn"><svg viewBox="0 0 24 24"><path d="M5 9v10M5 5v.01M10 19v-6a3 3 0 0 1 6 0v6M10 9v10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a>
+      <a href="#" aria-label="WhatsApp"><svg viewBox="0 0 24 24"><path d="M4 20l1.4-4A8 8 0 1 1 8 18.6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></a>
+    </div></div>
+  </div>
+  <div class="legal"><span>© 2026 Hoopticket College. All rights reserved.</span><span><a href="privacy.html">Privacy</a> · <a href="signin.html">Sign in</a></span></div>
+</div></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
 <script src="claude-shim.js" data-require="none"></script>
+<script>
+{
+// Anonymous player cards: position only, no names or data (profiles are behind sign-in).
+const LOCK = `<svg class="lk" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>`;
+const POS = {PG:"Point guard",SF:"Small forward",C:"Center"};
+document.getElementById("stack").innerHTML = ["PG","SF","C"].map(p =>
+  `<div class="pc"><div class="ph2"><span class="sil" aria-hidden="true"></span>${LOCK}</div><span class="pos">${p}</span><div class="bar"><b>${POS[p]}</b><span>Profile visible to verified coaches</span></div></div>`).join("");
+}
+</script>
 <script>
 const $ = (s, r = document) => r.querySelector(s);
 // Tabs: coach / player

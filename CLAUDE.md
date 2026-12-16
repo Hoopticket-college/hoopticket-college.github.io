@@ -1,7 +1,7 @@
 # Hoopticket College — project notes for Claude Code
 
 Recruiting platform for placing international basketball players in US colleges (NCAA / NAIA / NJCAA).
-Everything user-facing is in English. Brand: blue #5070f0, black #0d0d10, white; fonts Graduate (slab titles), Oswald, Archivo.
+Everything user-facing is in English. Brand: blue #5070f0, black #0d0d10, white; fonts Hanken Grotesk + Space Grotesk (labels). Shared look in site/theme.css (dark header, pill buttons). On dark backgrounds use logo-dark.png (white/blue, transparent), never logo.png in a white box.
 
 ## What is here
 - `site/index.html` – public front page (no login): two halves, coaches / players, and a sign-up form for each (Supabase RPC `public_signup` → collection `inscricoes`). Yellow `.ph` boxes are placeholders still to fill (numbers, player cost). `privacy.html` = privacy notice.
