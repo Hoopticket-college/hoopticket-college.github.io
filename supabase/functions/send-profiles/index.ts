@@ -3,12 +3,14 @@
 //   { ids: [...] }                           → coach: emails the players they just requested to their own login email
 //   { kind: "resend", treinadorId, ids? }    → staff: (re)sends a coach's requested players (default: those not emailed yet) to the coach's portal login (else the email on file)
 //   { kind: "preview", jogadorId, treinadorId? } → staff: returns the PDF itself, to check it before it goes out
+//   { kind: "draft", treinadorId }           → admin (after Final OK): puts a Gmail draft with one PDF per Final-OK player in the Drafts folder (IMAP), nothing is sent
 // Email goes through Gmail SMTP. Secrets (Edge Functions → Secrets): GMAIL_USER, GMAIL_APP_PASSWORD.
 // Until they are set, coach requests still reach the dashboard and the function answers { ok:false, reason:"not_configured" }.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import * as lib from "npm:pdf-lib@1.17.1";
 import fontkit from "npm:@pdf-lib/fontkit@1.1.1";
 import nodemailer from "npm:nodemailer@6.9.16";
+import MailComposer from "npm:nodemailer@6.9.16/lib/mail-composer/index.js";
 import { Buffer } from "node:buffer";
 import { buildProfilePdf } from "./pdf.js";
 
@@ -72,6 +74,63 @@ function emailHtml(coach: Doc, players: Doc[]) {
 </table></td></tr></table></body></html>`;
 }
 
+// Draft for the coach after Final OK: players grouped by need, signed with our contact.
+function draftHtml(coach: Doc, groups: { label: string; players: Doc[] }[], contact: Doc) {
+  const name = String(coach.nome || "").replace(/^TEMPLATE\s*/i, "").replace(/^Coach\s*/i, "").trim();
+  const last = name.split(/\s+/).slice(-1)[0] || "";
+  const sign = [contact.nome, contact.cargo].filter(Boolean).map(esc).join(", ");
+  const blocks = groups.map(g => `<p style="margin:0 0 6px"><b>${esc(g.label)}</b></p><ul style="margin:0 0 14px;padding-left:20px">${g.players.map(j => `<li style="margin:0 0 4px">${esc(j.nome)}${j.posicao ? ` · ${esc(j.posicao)}` : ""}</li>`).join("")}</ul>`).join("");
+  return `<!doctype html><html><body style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55;color:#0d0d10">
+<p>Hi Coach${last ? " " + esc(last) : ""},</p>
+<p>Thank you for sharing what you are looking for. Here are the players we think fit your needs. Attached you'll find one PDF profile for each, with stats, measurements and video links:</p>
+${blocks}
+<p>Let me know which ones you would like to talk about and I will set up a call, share more video or put you in touch.</p>
+<p>Best regards,<br>${sign ? sign + "<br>" : ""}<b>Hoopticket College</b>${contact.telefone ? "<br>" + esc(contact.telefone) : ""}${contact.site ? "<br>" + esc(contact.site) : ""}</p>
+</body></html>`;
+}
+
+// Minimal IMAP client (TLS, LOGIN, LIST, APPEND): Gmail SMTP cannot make drafts, IMAP APPEND with the \Draft flag can.
+async function imapAppendDraft(raw: Uint8Array) {
+  const conn = await Deno.connectTls({ hostname: "imap.gmail.com", port: 993 });
+  const enc = new TextEncoder(), dec = new TextDecoder();
+  let buf = "";
+  const readUntil = async (test: (b: string) => boolean) => {
+    const chunk = new Uint8Array(16384);
+    const t0 = Date.now();
+    while (!test(buf)) {
+      if (Date.now() - t0 > 30000) throw new Error("IMAP timeout");
+      const n = await conn.read(chunk); if (n === null) throw new Error("IMAP closed");
+      buf += dec.decode(chunk.subarray(0, n), { stream: true });
+    }
+  };
+  let n = 0;
+  const cmd = async (line: string) => {
+    const tag = "A" + (++n); buf = "";
+    await conn.write(enc.encode(`${tag} ${line}\r\n`));
+    await readUntil(b => new RegExp(`(^|\\r\\n)${tag} (OK|NO|BAD)`).test(b));
+    const m = buf.match(new RegExp(`(?:^|\\r\\n)${tag} (OK|NO|BAD)([^\\r\\n]*)`))!;
+    if (m[1] !== "OK") throw new Error(`IMAP ${line.split(" ")[0]} ${m[1]}${m[2]}`);
+    return buf;
+  };
+  const q = (s: string) => '"' + s.replace(/(["\\])/g, "\\$1") + '"';
+  try {
+    await readUntil(b => b.includes("\r\n"));
+    await cmd(`LOGIN ${q(GMAIL_USER)} ${q(GMAIL_PASS)}`);
+    const list = await cmd(`LIST "" "*"`);
+    const line = list.split("\r\n").find(l => /^\* LIST \([^)]*\\Drafts/i.test(l));
+    const box = line ? (line.match(/"((?:[^"\\]|\\.)*)"\s*$/)?.[1] ?? "[Gmail]/Drafts") : "[Gmail]/Drafts";
+    const tag = "A" + (++n); buf = "";
+    await conn.write(enc.encode(`${tag} APPEND ${q(box.replace(/\\(.)/g, "$1"))} (\\Draft \\Seen) {${raw.length}}\r\n`));
+    await readUntil(b => /(^|\r\n)\+/.test(b) || new RegExp(`${tag} (NO|BAD)`).test(b));
+    if (!/(^|\r\n)\+/.test(buf)) throw new Error("IMAP APPEND refused: " + buf.trim());
+    buf = "";
+    await conn.write(raw); await conn.write(enc.encode("\r\n"));
+    await readUntil(b => new RegExp(`(^|\\r\\n)${tag} (OK|NO|BAD)`).test(b));
+    if (!new RegExp(`${tag} OK`).test(buf)) throw new Error("IMAP APPEND failed: " + buf.trim());
+    try { await cmd("LOGOUT"); } catch { /* ignore */ }
+  } finally { try { conn.close(); } catch { /* already closed */ } }
+}
+
 async function send(to: string, coach: Doc, players: Doc[]) {
   const files = [];
   for (const j of players) files.push({ filename: fileName(j.nome), content: Buffer.from(await pdfFor(j, coach)), contentType: "application/pdf" });
@@ -111,6 +170,41 @@ Deno.serve(async (req) => {
     const coach = body.treinadorId ? (await getDoc("treinadores/" + String(body.treinadorId))) || {} : { nome: "Coach name", universidade: "University" };
     const pdf = await pdfFor(j, coach);
     return new Response(pdf, { headers: { ...CORS, "Content-Type": "application/pdf", "Content-Disposition": `inline; filename="${fileName(j.nome)}"` } });
+  }
+
+  // Admin, after Final OK: Gmail draft to the coach with the Final-OK players' PDFs. Nothing is sent.
+  if (body.kind === "draft") {
+    if (me.papel !== "admin") return out(403, { error: "Only an admin can make the draft." });
+    const tidD = String(body.treinadorId || "");
+    const coachD = await getDoc("treinadores/" + tidD);
+    if (!coachD) return out(404, { error: "Coach not found." });
+    const ok = coachD.okFinal;
+    if (!ok || !Array.isArray(ok.needs)) return out(400, { error: "This coach has no Final OK." });
+    const allIds = [...new Set(ok.needs.flatMap((x: Doc) => (x.players || []).map(String)))] as string[];
+    if (!allIds.length) return out(400, { error: "No players in the Final OK." });
+    const { data: rowsD } = await admin.from("docs").select("id, data").in("path", allIds.map(id => "jogadores/" + id));
+    const byId = new Map((rowsD || []).map(r => [r.id, r.data as Doc]));
+    const groups = ok.needs.map((x: Doc) => ({ label: String(x.label || "Players"), players: (x.players || []).map((id: string) => byId.get(String(id))).filter(Boolean) as Doc[] })).filter((g: Doc) => g.players.length);
+    const uniq = allIds.map(id => byId.get(id)).filter(Boolean) as Doc[];
+    if (!uniq.length) return out(404, { error: "Players not found." });
+    if (!GMAIL_USER || !GMAIL_PASS) return out(200, { ok: false, reason: "not_configured" });
+    const contact = await contactOf();
+    const attachments = [];
+    for (const j of uniq) attachments.push({ filename: fileName(j.nome), content: Buffer.from(await pdfFor(j, coachD)), contentType: "application/pdf" });
+    const toD = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(coachD.email || "").trim()) ? String(coachD.email).trim() : undefined;
+    const labels = groups.map((g: Doc) => g.label).join(", ");
+    const raw: Buffer = await new MailComposer({
+      from: { name: contact.nome ? `${contact.nome} · Hoopticket College` : "Hoopticket College", address: GMAIL_USER }, to: toD, replyTo: GMAIL_USER,
+      subject: `${uniq.length === 1 ? uniq[0].nome : uniq.length + " players"} for your ${labels} · Hoopticket College`,
+      text: "Hi Coach,\n\nHere are the players that fit your needs. One PDF profile per player is attached.\n\n" + groups.map((g: Doc) => g.label + ":\n" + g.players.map((j: Doc) => "- " + j.nome).join("\n")).join("\n\n") + "\n\nBest regards,\nHoopticket College",
+      html: draftHtml(coachD, groups, contact), attachments,
+    }).compile().build();
+    try { await imapAppendDraft(new Uint8Array(raw)); }
+    catch (e) { console.error("draft failed", e); return out(502, { ok: false, reason: "draft_failed", error: "The Gmail draft could not be made: " + String((e as Error).message || e).replace(GMAIL_PASS, "***") }); }
+    const at = new Date().toISOString();
+    const freshD = (await getDoc("treinadores/" + tidD)) || coachD;
+    if (freshD.okFinal) await admin.rpc("doc_update", { p_path: "treinadores/" + tidD, p_patch: { okFinal: { ...freshD.okFinal, status: "drafted", draftedAt: at, draftTo: toD || "" } } });
+    return out(200, { ok: true, to: toD || "", players: uniq.length, at });
   }
 
   // Which coach, which players, which address.

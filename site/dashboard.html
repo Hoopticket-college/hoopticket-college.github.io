@@ -1253,10 +1253,21 @@ function okBanner(t){
   const o = t.okFinal; if (!o || !o.status) return null;
   const n = (o.needs||[]).reduce((a,x) => a + (x.players||[]).length, 0);
   const txt = o.status === "drafted" ? "Gmail draft ready since "+fmtD((o.draftedAt||"").slice(0,10))+". Send it to the coach, then mark each player as sent."
-    : "Final OK given on "+fmtD((o.d||"").slice(0,10))+" · "+n+(n===1?" player":" players")+" in "+(o.needs||[]).length+((o.needs||[]).length===1?" need":" needs")+". António prepares the PDF and the Gmail draft.";
+    : "Final OK given on "+fmtD((o.d||"").slice(0,10))+" · "+n+(n===1?" player":" players")+" in "+(o.needs||[]).length+((o.needs||[]).length===1?" need":" needs")+". The Gmail draft with the PDFs is not made yet.";
   return el("div",{class:"reqsum",style:"background:"+(o.status==="drafted"?"var(--ok-soft)":"var(--accent-soft)")},
     el("span",{}, el("b",{style:"font-size:1rem"}, o.status==="drafted" ? "✓ Draft ready" : "✓ Final OK"), " · "+txt),
-    S.canWrite ? el("button",{class:"btn sm",type:"button",style:"margin-left:auto",onclick:()=>write(() => S.db.collection("treinadores").doc(t.id).update({okFinal:null, atualizado:now()}), "Final OK removed", true)}, o.status==="drafted" ? "Clear" : "Undo") : null);
+    S.isOwner && window.hoop?.makeDraft ? el("button",{class:"btn sm"+(o.status==="drafted" ? "" : " primary"),type:"button",style:"margin-left:auto",onclick:()=>fazerDraft(t)}, o.status==="drafted" ? "Make the draft again" : "Make Gmail draft") : null,
+    S.canWrite ? el("button",{class:"btn sm",type:"button",style:S.isOwner ? "" : "margin-left:auto",onclick:()=>write(() => S.db.collection("treinadores").doc(t.id).update({okFinal:null, atualizado:now()}), "Final OK removed", true)}, o.status==="drafted" ? "Clear" : "Undo") : null);
+}
+// Gmail draft with one PDF per Final-OK player (Edge Function send-profiles, kind "draft"). Nothing is sent.
+async function fazerDraft(t){
+  if (!window.hoop?.makeDraft) return;
+  toast("Making the Gmail draft with the PDFs…");
+  try {
+    const r = await window.hoop.makeDraft(t.id);
+    if (r && r.ok) toast("Gmail draft ready"+(r.to ? " for "+r.to : " (add the coach's email in Gmail)")+" · "+r.players+(r.players===1?" PDF":" PDFs")+". Open Gmail → Drafts.");
+    else toast(r && r.reason === "not_configured" ? "Gmail is not connected yet (Gmail secrets missing)." : "The draft could not be made.");
+  } catch (e) { toast(e.message || "The draft could not be made."); }
 }
 function okFinal(t){
   const ns = needsDe(t).map((n,i) => ({n,i})).filter(x => !x.n.filled && nCrit(x.n.pedido) > 0)
@@ -1265,12 +1276,12 @@ function okFinal(t){
   const semVid = ns.flatMap(x => x.players).filter(j => !isYT(j.video));
   modal(el("div",{class:"sheet",role:"dialog","aria-label":"Final OK"},
     el("div",{class:"row"}, el("h2",{},"Final OK · "+t.nome), el("button",{class:"btn",type:"button","aria-label":"Close",onclick:closeModal},"✕")),
-    el("p",{class:"hint",style:"margin:0"}, "Add the season highlights link to each player before confirming. These players go into the PDF and the Gmail draft for "+(t.email ? t.email : "this coach (add the coach's email first)")+". Nothing is sent: the draft waits in Gmail for you."),
+    el("p",{class:"hint",style:"margin:0"}, "Add the season highlights link to each player before confirming. On confirm, a Gmail draft to "+(t.email ? t.email : "this coach (no email on file: add it in Gmail)")+" is made with one PDF per player. Nothing is sent: the draft waits in Gmail → Drafts."),
     ns.map(x => el("div",{class:"box",style:"padding:12px"}, el("h3",{}, x.label+" · "+x.players.length),
       x.players.length ? el("div",{class:"chips"}, x.players.map(j => { const miss = [!isYT(j.video) && "season highlights"].filter(Boolean); return el("span",{class:"chip tag",style:"padding-right:13px",title:miss.length ? "Missing link: "+miss.join(", ") : null}, lz(elig(j).all), " "+j.nome, miss.length ? el("span",{style:"color:var(--bad);font-weight:600"}," · no "+miss.join(" / ")+" link") : null); })) : el("span",{class:"meta"},"No players for this need."))),
     el("div",{class:"actions"}, el("span",{}), el("div",{class:"r"}, el("button",{class:"btn",type:"button",onclick:closeModal},"Cancel"),
       semVid.length ? el("span",{class:"miss",style:"align-self:center"}, semVid.length+(semVid.length===1?" player needs":" players need")+" YouTube links first") : null,
-      el("button",{class:"btn primary",type:"button",disabled:(!tot || semVid.length) || null,onclick:()=>write(() => S.db.collection("treinadores").doc(t.id).update({okFinal:{status:"ready", d:now(), needs:ns.map(x => ({id:x.id, label:x.label, players:x.players.map(j => j.id)}))}, ...(() => { const ne = novaEtapa(t, "proposed"); return ne ? {...ne, etapaEm:now()} : {}; })(), atualizado:now()}), "Final OK saved").then(() => autoLog("okfinal:"+t.id, "Final OK for "+t.nome+" · "+tot+(tot===1?" player":" players"), "Coach outreach", {treinadorId:t.id, detalhe:ns.map(x => x.label+": "+x.players.map(j => j.nome).join(", ")).join("\n")}))},"Confirm "+tot+(tot===1?" player":" players"))))));
+      el("button",{class:"btn primary",type:"button",disabled:(!tot || semVid.length) || null,onclick:()=>write(() => S.db.collection("treinadores").doc(t.id).update({okFinal:{status:"ready", d:now(), needs:ns.map(x => ({id:x.id, label:x.label, players:x.players.map(j => j.id)}))}, ...(() => { const ne = novaEtapa(t, "proposed"); return ne ? {...ne, etapaEm:now()} : {}; })(), atualizado:now()}), "Final OK saved").then(() => { if (S.isOwner) fazerDraft(t); }).then(() => autoLog("okfinal:"+t.id, "Final OK for "+t.nome+" · "+tot+(tot===1?" player":" players"), "Coach outreach", {treinadorId:t.id, detalhe:ns.map(x => x.label+": "+x.players.map(j => j.nome).join(", ")).join("\n")}))},"Confirm "+tot+(tot===1?" player":" players"))))));
 }
 function partilharNeeds(t){
   const ns = needsDe(t).map((n,i) => ({n, i})).filter(x => !x.n.filled && nCrit(x.n.pedido) > 0);

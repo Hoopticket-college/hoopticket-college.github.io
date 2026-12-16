@@ -22,7 +22,7 @@ Everything user-facing is in English. Brand: blue #5070f0, black #0d0d10, white;
     Our contact on the PDF footer: Team → Settings → "Our contact on the PDF" (`definicoes/contacto`: nome, cargo, email, telefone, site); without it the PDF shows the sending email.
     Reference & contact and Additional comments (`notas`) are staff only.
     Removed from the profile (old values stay in the data, not shown): Intended major, Placement, documents checklist, finances, dominant hand, injuries (shown inside Additional comments when that is empty), academics (GPA, high school, NCAA ID, SAT), club contract & amateurism.
-  - Final OK (admin only) → António makes the coach PDF + Gmail draft; interns send and log.
+  - Final OK (admin only) → automatically puts a Gmail draft (one PDF per Final-OK player, grouped by need) in the GMAIL_USER Drafts folder via `send-profiles` kind "draft" (IMAP APPEND); "Make Gmail draft" on the banner remakes it. Nothing is sent; staff review, send and log.
   - Team (fits one screen): person cards (Everyone, admin, full view, interns A–Z; click to filter) + tabs Review / Steps / Late / Deadlines met / Settings (Access, Step timings, Coach owners).
 - `site/portal.html` – Coach Portal: coaches browse players, mark "I'm interested", request a PDF; requests show up in the dashboard (Portal requests).
 - `tools/pdf/build_pdf.py` – one-page-per-player coach PDF (HTML → PDF with headless Chrome). `build_email.py` – email HTML/text for the Gmail draft.

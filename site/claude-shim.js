@@ -218,6 +218,7 @@
       async remove(path) { const { error } = await sb.storage.from("documentos").remove([path]); if (error) throw fail(error); }
     },
     resendProfiles: (treinadorId, ids) => callFn("send-profiles", { kind: "resend", treinadorId, ids }),
+    makeDraft: treinadorId => callFn("send-profiles", { kind: "draft", treinadorId }),
     portal: {
       me: () => rpc("portal_me"),
       players: () => rpc("portal_players"),
