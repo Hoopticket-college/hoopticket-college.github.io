@@ -249,6 +249,20 @@ h1,h2,h3{font-weight:300;letter-spacing:-.03em;line-height:1.04}
 .nums span{color:var(--dim);font-size:15px;line-height:1.3}
 .nums .ph{font-size:.5em;vertical-align:middle}
 @media (max-width:900px){.nums .hd{grid-template-columns:1fr;gap:16px}.nums ul{grid-template-columns:1fr 1fr}.nums li,.nums li+li{padding:28px 16px 24px 0;border-left:0;border-bottom:1px solid rgba(255,255,255,.14)}.nums li{flex-direction:column;gap:6px}}
+/* compact: fewer scrolls */
+.hero{min-height:0!important;padding:110px 0 44px!important}
+.sec{padding:60px 0!important}
+.sec h2{margin-bottom:28px}
+footer{padding:48px 0 0!important}footer h4{margin-bottom:12px!important}footer p{margin-top:12px!important}
+h2{font-size:clamp(30px,3.4vw,44px)!important;margin:10px 0 12px!important}
+.hero h1{font-size:clamp(38px,5vw,64px)!important;margin:14px 0 16px!important;max-width:19ch!important}.hero .lead{margin-bottom:24px!important}
+.doors{margin-top:20px!important}.door{padding:26px 30px!important;row-gap:8px!important}.door h3{font-size:clamp(26px,2.6vw,34px)!important}
+.how{margin-top:20px!important}.how li{padding-top:20px!important}.how .n{margin-bottom:12px!important}.how b{font-size:21px!important}
+#faq{padding-top:48px!important}
+.vals div{padding:14px 0!important}
+.faq summary{min-height:58px!important;font-size:18px!important}
+.fcols{padding-bottom:24px!important;gap:28px!important}.legal{padding:14px 0 18px!important}footer{padding-top:36px!important}footer .fl{gap:8px!important}
+@media (max-width:520px){.sec{padding:40px 0!important}.hero{min-height:auto!important;padding:96px 0 36px!important}}
 </style>
 </head>
 <body>
@@ -278,7 +292,7 @@ h1,h2,h3{font-weight:300;letter-spacing:-.03em;line-height:1.04}
 
 <header class="top"><div class="in">
   <a class="bd" href="#"><span><img src="logo-dark.png" alt="Hoopticket College"></span></a>
-  <nav><a class="nl" href="#apply" data-tab="coach">For coaches</a><a class="nl" href="#apply" data-tab="player">For players</a><a class="nl" href="#how">How it works</a><a class="nl" href="#about">About us</a><a class="nl" href="#faq">FAQ</a><a class="si" id="signin" href="signin.html">Sign in</a></nav>
+  <nav><a class="nl" href="#apply" data-tab="coach">For coaches</a><a class="nl" href="#apply" data-tab="player">For players</a><a class="nl" href="#faq">FAQ</a><a class="si" id="signin" href="signin.html">Sign in</a></nav>
 </div></header>
 
 <main>
@@ -296,24 +310,10 @@ h1,h2,h3{font-weight:300;letter-spacing:-.03em;line-height:1.04}
         </div>
       </div>
     </div>
-    <a class="scroll" href="#start"><svg><use href="#dn"/></svg>Scroll to learn more</a>
   </div>
 </section>
 
-<section class="nums dark" id="start"><div class="in">
-  <div class="hd">
-    <div><div class="kick">Company</div><h2>Hoopticket College in numbers</h2></div>
-    <p>International players, US college programs and one team in between, from the first video to the first day on campus.</p>
-  </div>
-  <ul>
-    <li><b><span class="ph">XX</span></b><span>Players<br>placed</span></li>
-    <li><b><span class="ph">XX</span></b><span>Partner<br>colleges</span></li>
-    <li><b><span class="ph">XX</span></b><span>Countries</span></li>
-    <li><b class="lv">NCAA<br>NAIA · NJCAA</b><span>All<br>levels</span></li>
-  </ul>
-</div></section>
-
-<section class="sec"><div class="in">
+<section class="sec" id="start"><div class="in">
   <div class="kick">Two ways in</div><h2>Built for coaches and players</h2>
   <div class="doors">
     <div class="door c"><svg class="wm" aria-hidden="true"><use href="#ballwm"/></svg>
@@ -333,38 +333,6 @@ h1,h2,h3{font-weight:300;letter-spacing:-.03em;line-height:1.04}
   </div>
 </div></section>
 
-<section class="sec" id="how" style="padding-top:0"><div class="in">
-  <div class="kick">How it works</div><h2>From highlights to campus</h2>
-  <ol class="how">
-    <li><span class="n">01</span><b>Players apply</b><span>Details, grades and a highlights link. We evaluate film, academics and English.</span></li>
-    <li><span class="n">02</span><b>Coaches browse</b><span>Verified coaches filter our players by position, size and level, and request profiles.</span></li>
-    <li><span class="n">03</span><b>We handle the rest</b><span>We connect player and coach, and help with offers, eligibility, visa and travel.</span></li>
-  </ol>
-</div></section>
-
-<section class="sec about" id="about" style="padding-top:0"><div class="in">
-  <div class="ab">
-    <div>
-      <div class="kick">About us</div><h2>Who we are</h2>
-      <p class="big">Hoopticket College is an international basketball recruiting agency. We work with players who want to play college basketball in the US, and with the college coaches who recruit them.</p>
-      <p><span class="ph">Founded in YEAR in CITY. One or two lines on your background in basketball and why you started Hoopticket.</span></p>
-      <a class="more" href="#apply" data-tab="player" style="margin-top:12px">Work with us</a>
-    </div>
-    <div class="vals">
-      <div><b>Free for coaches</b><span>Coaches never pay to see or request our players.</span></div>
-      <div><b>The right fit, not any fit</b><span>We only present players to programs where they can play and graduate.</span></div>
-      <div><b>One team, start to finish</b><span>The same people from the first video to the first day on campus.</span></div>
-    </div>
-  </div>
-</div></section>
-
-<section class="band dark">
-  <div class="photo"><div class="pw"><img src="band.jpg" alt=""></div></div>
-  <div class="in">
-    <div class="stack" id="stack" aria-label="Player profiles, visible to verified coaches"></div>
-    <div><h2>With you at<br>every step</h2><p class="side" style="margin:24px 0 0 auto">Film, grades, English test, offers, visa and travel. One team, from your first video to your first day on campus.</p></div>
-  </div>
-</section>
 
 <section class="sec apply" id="apply"><div class="in">
   <div class="head">
@@ -440,7 +408,7 @@ h1,h2,h3{font-weight:300;letter-spacing:-.03em;line-height:1.04}
     <div><a class="bd" href="#"><span><img src="logo-dark.png" alt="Hoopticket College"></span></a>
       <p>Hoopticket College connects international basketball players with US college programs, from the first evaluation to the first day on campus.</p></div>
     <div><h4>Contact</h4><div class="fl"><span><span class="ph">your@email</span></span><span><span class="ph">Your phone</span></span></div></div>
-    <div><h4>Links</h4><div class="fl"><a href="#apply" data-tab="coach">For coaches</a><a href="#apply" data-tab="player">For players</a><a href="#how">How it works</a><a href="#about">About us</a><a href="#faq">FAQ</a><a href="privacy.html">Privacy</a></div></div>
+    <div><h4>Links</h4><div class="fl"><a href="#apply" data-tab="coach">For coaches</a><a href="#apply" data-tab="player">For players</a><a href="#faq">FAQ</a><a href="privacy.html">Privacy</a></div></div>
     <div><h4>Get in touch</h4><div class="soc">
       <a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor"/></svg></a>
       <a href="#" aria-label="YouTube"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg></a>
@@ -454,15 +422,6 @@ h1,h2,h3{font-weight:300;letter-spacing:-.03em;line-height:1.04}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
 <script src="claude-shim.js" data-require="none"></script>
-<script>
-{
-// Anonymous player cards: position only, no names or data (profiles are behind sign-in).
-const LOCK = `<svg class="lk" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>`;
-const POS = {PG:"Point guard",SF:"Small forward",C:"Center"};
-document.getElementById("stack").innerHTML = ["PG","SF","C"].map(p =>
-  `<div class="pc"><div class="ph2"><span class="sil" aria-hidden="true"></span>${LOCK}</div><span class="pos">${p}</span><div class="bar"><b>${POS[p]}</b><span>Profile visible to verified coaches</span></div></div>`).join("");
-}
-</script>
 <script>
 const $ = (s, r = document) => r.querySelector(s);
 // Tabs: coach / player
