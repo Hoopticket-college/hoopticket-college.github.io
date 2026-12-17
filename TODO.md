@@ -1,6 +1,6 @@
 # Hoopticket College – por fazer
 
-Projeto Supabase: `hoopticket-college` (ref `sjqvkprwllnswguayjgy`, Irlanda). Site: https://startling-belekoy-a5c847.netlify.app
+Projeto Supabase: `hoopticket-college` (ref `sjqvkprwllnswguayjgy`, Irlanda). Site: https://hoopticket-college.github.io
 Admins: antoniojmrocha24@gmail.com, omarkrayem@yahoo.com
 
 ## Emails (adiado – fazer antes de convidar coaches ou interns)
@@ -12,4 +12,4 @@ Admins: antoniojmrocha24@gmail.com, omarkrayem@yahoo.com
 - [ ] Colar os templates: `supabase/templates/invite.html` (Invite user) e `recovery.html` (Reset password)
 - [ ] Testar o PDF por email: no portal (conta de teste) pedir um jogador → o email chega com o PDF; no dashboard aparece "Emailed"
 - [ ] Testar: criar um coach com um email de teste, marcar a autorização, gravar, confirmar que o email chega e que o link abre "Create your password"
-- [ ] (Mais tarde, se houver domínio) trocar o Gmail pelo Resend com o domínio próprio e ligar o domínio ao Netlify; atualizar Site URL / Redirect URLs no Supabase e o endereço na função `invite`
+- [ ] (Mais tarde, se houver domínio) trocar o Gmail pelo Resend com o domínio próprio e ligar o domínio ao GitHub Pages; atualizar Site URL / Redirect URLs no Supabase e o endereço na função `invite`

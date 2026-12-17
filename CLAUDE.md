@@ -3,6 +3,9 @@
 Recruiting platform for placing international basketball players in US colleges (NCAA / NAIA / NJCAA).
 Everything user-facing is in English. Brand: blue #5070f0, black #0d0d10, white; fonts Hanken Grotesk + Space Grotesk (labels). Shared look in site/theme.css (dark header, pill buttons). On dark backgrounds use logo-dark.png (white/blue, transparent), never logo.png in a white box.
 
+## Hosting
+The site lives in the GitHub organization `hoopticket-college` (repo `hoopticket-college.github.io`) and is published by GitHub Pages at https://hoopticket-college.github.io: `.github/workflows/pages.yml` publishes `site/` on every push to main that touches it (free, no deploy limits). Netlify (startling-belekoy-a5c847.netlify.app) is no longer used. The Edge Functions take the site address from SITE_URL (default https://hoopticket-college.github.io).
+
 ## What is here
 - `site/index.html` – public front page (no login): two halves, coaches / players, and a sign-up form for each (Supabase RPC `public_signup` → collection `inscricoes`). Yellow `.ph` boxes are placeholders still to fill (numbers, player cost). `privacy.html` = privacy notice.
 - `site/signin.html` – sign-in (Supabase email + password). `forgot-password.html` → reset email; `set-password.html` = page opened by invitation / reset emails.

@@ -20,7 +20,7 @@ const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const GMAIL_USER = (Deno.env.get("GMAIL_USER") || "").trim();
 const GMAIL_PASS = (Deno.env.get("GMAIL_APP_PASSWORD") || "").replace(/\s+/g, "");
 const MAX = 10;
-const SITE = (Deno.env.get("SITE_URL") || "https://startling-belekoy-a5c847.netlify.app").replace(/\/+$/, "");
+const SITE = (Deno.env.get("SITE_URL") || "https://hoopticket-college.github.io").replace(/\/+$/, "");
 // Brand fonts (Hanken Grotesk, Space Grotesk · SIL Open Font License) and the logo for dark backgrounds, loaded once per worker.
 const FONT = "https://cdn.jsdelivr.net/npm/@fontsource/";
 let assetsP: Promise<Doc> | null = null;

@@ -12,7 +12,7 @@ const URL_ = Deno.env.get("SUPABASE_URL")!;
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const GMAIL_USER = (Deno.env.get("GMAIL_USER") || "").trim();
 const GMAIL_PASS = (Deno.env.get("GMAIL_APP_PASSWORD") || "").replace(/\s+/g, "");
-const SITE = (Deno.env.get("SITE_URL") || "https://startling-belekoy-a5c847.netlify.app").replace(/\/+$/, "");
+const SITE = (Deno.env.get("SITE_URL") || "https://hoopticket-college.github.io").replace(/\/+$/, "");
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",

@@ -21,7 +21,7 @@ const URL_ = Deno.env.get("SUPABASE_URL")!;
 const ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 // The site address is not secret: a SITE_URL secret, if set, overrides it.
-const SITE = (Deno.env.get("SITE_URL") || "https://startling-belekoy-a5c847.netlify.app").replace(/\/+$/, "");
+const SITE = (Deno.env.get("SITE_URL") || "https://hoopticket-college.github.io").replace(/\/+$/, "");
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
