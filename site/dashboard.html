@@ -360,6 +360,14 @@ label.f output{min-height:46px;display:flex;align-items:center;padding:8px 12px;
 .f.miss input,.f.miss select,.f.miss textarea,.miss.grp{outline:2px solid #d24b4b;outline-offset:1px}.f.miss>span,.f.miss{color:#b33a3a}
 @keyframes nudge{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}.sheet.nudge{animation:nudge .25s}
 .clink{color:inherit;text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent);text-underline-offset:3px}.clink:hover{color:var(--accent);text-decoration-color:var(--accent)}
+.rdrop{display:grid;gap:4px;justify-items:center;text-align:center;padding:22px 16px;border:2px dashed var(--line);border-radius:var(--r);cursor:pointer;background:var(--panel)}
+.rdrop.on,.box.dropon{border-color:var(--accent)!important;background:color-mix(in srgb,var(--accent) 8%,var(--panel))!important}
+.box.dropon{outline:2px dashed var(--accent);outline-offset:-6px}
+.rfiles{display:grid;gap:8px}.rfiles:empty{display:none}
+.rfile{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:center}
+.rfile input,.rfile select{min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);min-width:0}
+.rfile .meta{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:640px){.rfile{grid-template-columns:minmax(0,1fr) auto}.rfile select{grid-column:1}.rfile .meta{grid-column:1/-1}}
 </style>
 <link rel="stylesheet" href="theme.css"></head><body>
 <div class="wrap">
@@ -611,8 +619,8 @@ function recursosOv(){
   const it = (S.recursos || []).slice().sort((a,b) => REC_T.indexOf(a.tipo) - REC_T.indexOf(b.tipo) || (a.titulo||"").localeCompare(b.titulo||""));
   const salvar = itens => write(() => S.db.doc("definicoes/recursos").set({itens, atualizado:now(), por:S.uid||""}), "Documents saved", true);
   const add = S.isOwner ? el("button",{class:"btn sm primary",type:"button",onclick:()=>recursoForm(salvar)},"+ Add") : null;
-  return box("Manuals & contracts", "How we work, the Hoopticket agreement and contracts.",
-    !it.length ? vazio(S.isOwner ? "Add links to your manuals, the Hoopticket agreement and contracts." : "Nothing here yet.") :
+  const bx = box("Manuals & contracts", S.isOwner ? "How we work, the agreement and contracts. Drag files here to add them." : "How we work, the Hoopticket agreement and contracts.",
+    !it.length ? vazio(S.isOwner ? "Drag your manuals, the Hoopticket agreement and contracts here, or press + Add." : "Nothing here yet.") :
     el("div",{}, REC_T.filter(t => it.some(x => x.tipo === t)).map(t => el("div",{},
       el("div",{class:"meta",style:"font:600 .72rem var(--body);text-transform:uppercase;letter-spacing:.06em;margin:8px 0 2px"}, t === "Other" ? "Other" : t+(t === "Hoopticket agreement" ? "" : "s")),
       it.filter(x => x.tipo === t).map(x => el("div",{class:"lrow",style:"cursor:default"},
@@ -623,6 +631,14 @@ function recursosOv(){
           if (x.ficheiro && window.hoop?.docs) { try { await window.hoop.docs.remove(x.ficheiro); } catch (e) { toast("The file could not be deleted: "+e.message); return; } }
           salvar((S.recursos||[]).filter(y => y.id !== x.id)); }},"×") : el("span",{})))))),
     add);
+  // Admins can drop files straight onto the box.
+  if (S.isOwner) {
+    const temFich = e => [...(e.dataTransfer?.types || [])].includes("Files");
+    bx.addEventListener("dragover", e => { if (!temFich(e)) return; e.preventDefault(); bx.classList.add("dropon"); });
+    bx.addEventListener("dragleave", e => { if (!bx.contains(e.relatedTarget)) bx.classList.remove("dropon"); });
+    bx.addEventListener("drop", e => { if (!temFich(e)) return; e.preventDefault(); bx.classList.remove("dropon"); recursoForm(salvar, [...e.dataTransfer.files]); });
+  }
+  return bx;
 }
 // Uploaded documents live in a private bucket: open them through a link that works for 10 minutes.
 async function abrirDoc(x){
@@ -630,27 +646,61 @@ async function abrirDoc(x){
   try { const u = await window.hoop.docs.url(x.ficheiro); if (w) w.location = u; else location.href = u; }
   catch (e) { if (w) w.close(); toast("The document could not be opened: "+e.message); }
 }
-function recursoForm(salvar){
-  const fileIn = el("input",{id:"r-file",type:"file",accept:".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.png,.jpg,.jpeg",
-    onchange:e=>{ const f = e.target.files[0]; const t = document.getElementById("r-tit"); if (f && t && !t.value) t.value = f.name.replace(/\.[^.]+$/,"").replace(/[-_]+/g," "); }});
-  sheet("Add a document", el("div",{class:"fields"},
-    field("File (PDF, Word, PowerPoint…)", fileIn, "full"),
-    field("…or a link instead", el("input",{id:"r-url",type:"url",placeholder:"https://drive.google.com/…"}), "full"),
-    field("Title", el("input",{id:"r-tit",required:true,autocomplete:"off",placeholder:"e.g. Intern manual, Player agreement 2026"}), "full"),
-    field("Type", sel("r-tipo", REC_T.map(t => ({v:t,l:t})), "Manual")),
-    field("Note (optional)", el("input",{id:"r-nota",autocomplete:"off",placeholder:"e.g. signed copy, version 2"})),
-    el("p",{class:"hint full",style:"margin:0"},"Uploaded files are private: only the team can open them (max. 25 MB).")),
+// Add documents: several files at once (choose or drag them in), or one link. Each file gets its own title and type.
+const REC_ACCEPT = ".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.png,.jpg,.jpeg";
+const recTitulo = f => f.name.replace(/\.[^.]+$/,"").replace(/[-_]+/g," ").trim();
+const recTipo = f => /contract|contrato/i.test(f.name) ? "Contract" : /agreement|acordo/i.test(f.name) ? "Hoopticket agreement" : "Manual";
+function recursoForm(salvar, inicial){
+  let files = [];
+  const lista = el("div",{class:"full rfiles"});
+  const linkF = field("…or a link instead", el("input",{id:"r-url",type:"url",placeholder:"https://drive.google.com/…"}), "full");
+  const titF = field("Title", el("input",{id:"r-tit",autocomplete:"off",placeholder:"e.g. Intern manual, Player agreement 2026"}), "full");
+  const tipoF = field("Type", sel("r-tipo", REC_T.map(t => ({v:t,l:t})), "Manual"));
+  const notaF = field("Note (optional)", el("input",{id:"r-nota",autocomplete:"off",placeholder:"e.g. signed copy, version 2"}));
+  const juntar = fs => {
+    for (const f of fs) {
+      if (f.size > 25*1024*1024) { toast(f.name+" is larger than 25 MB"); continue; }
+      if (!files.some(x => x.f.name === f.name && x.f.size === f.size)) files.push({f, titulo:recTitulo(f), tipo:recTipo(f)});
+    }
+    draw();
+  };
+  const draw = () => {
+    lista.replaceChildren(...files.map((x,i) => el("div",{class:"rfile"},
+      el("input",{value:x.titulo,"aria-label":"Title for "+x.f.name,oninput:e=>{ x.titulo = e.target.value; }}),
+      el("select",{"aria-label":"Type for "+x.f.name,onchange:e=>{ x.tipo = e.target.value; }}, REC_T.map(t => el("option",{value:t,selected:t===x.tipo||null}, t))),
+      el("span",{class:"meta",title:x.f.name}, x.f.name),
+      el("button",{class:"btn sm",type:"button","aria-label":"Remove "+x.f.name,onclick:()=>{ files.splice(i,1); draw(); }},"×"))));
+    const um = !files.length;
+    [linkF, titF, tipoF].forEach(n => n.hidden = !um);
+    drop.querySelector("b").textContent = um ? "Drag files here" : files.length+(files.length === 1 ? " file" : " files")+" ready · drag more here";
+  };
+  const fileIn = el("input",{type:"file",multiple:true,accept:REC_ACCEPT,hidden:true,onchange:e=>{ juntar([...e.target.files]); e.target.value = ""; }});
+  const drop = el("label",{class:"full rdrop",
+    ondragover:e=>{ e.preventDefault(); drop.classList.add("on"); }, ondragleave:()=>drop.classList.remove("on"),
+    ondrop:e=>{ e.preventDefault(); drop.classList.remove("on"); juntar([...(e.dataTransfer?.files || [])]); }},
+    fileIn, el("b",{},"Drag files here"), el("span",{class:"meta"},"or click to choose · PDF, Word, PowerPoint, Excel, images · several at once"));
+  sheet("Add documents", el("div",{class:"fields"},
+    drop, lista, linkF, titF, tipoF, notaF,
+    el("p",{class:"hint full",style:"margin:0"},"Uploaded files are private: only the team can open them (max. 25 MB each).")),
   async () => {
-    const titulo = val("r-tit"), url = val("r-url"), f = fileIn.files[0]; if (!titulo) return;
-    const item = {id:Math.random().toString(36).slice(2,10), titulo, tipo:val("r-tipo"), nota:val("r-nota"), criado:now()};
-    if (f) {
+    const nota = val("r-nota");
+    if (files.length) {
       if (!window.hoop?.docs) { toast("Uploading is not available here."); return; }
-      toast("Uploading…");
-      try { item.ficheiro = await window.hoop.docs.upload(f); item.nomeFicheiro = f.name; } catch (e) { toast("Upload failed: "+e.message); return; }
-    } else if (/^https:\/\/\S+$/i.test(url)) item.url = url;
-    else { toast("Choose a file or paste a link that starts with https://"); return; }
-    await salvar([...(S.recursos||[]), item]); closeModal();
+      if (files.some(x => !x.titulo.trim())) { toast("Give every file a title"); return; }
+      const novos = [];
+      for (const [i,x] of files.entries()) {
+        toast("Uploading "+(i+1)+" of "+files.length+"…");
+        try { novos.push({id:Math.random().toString(36).slice(2,10), titulo:x.titulo.trim(), tipo:x.tipo, nota, criado:now(), ficheiro:await window.hoop.docs.upload(x.f), nomeFicheiro:x.f.name}); }
+        catch (e) { toast("Upload failed for "+x.f.name+": "+e.message); if (!novos.length) return; break; }
+      }
+      await salvar([...(S.recursos||[]), ...novos]); closeModal(); return;
+    }
+    const titulo = val("r-tit"), url = val("r-url");
+    if (!/^https:\/\/\S+$/i.test(url)) { toast("Drag in files or paste a link that starts with https://"); return; }
+    if (!titulo) { toast("Add a title"); return; }
+    await salvar([...(S.recursos||[]), {id:Math.random().toString(36).slice(2,10), titulo, tipo:val("r-tipo"), nota, criado:now(), url}]); closeModal();
   });
+  if (inicial && inicial.length) juntar(inicial);
 }
 // Sign-ups from the public front page (collection "inscricoes"). Staff add them as a coach / player or dismiss them.
 const inscNovas = () => S.insc.filter(x => (x.estado || "new") === "new").sort((a,b) => (b.criado||"").localeCompare(a.criado||""));
