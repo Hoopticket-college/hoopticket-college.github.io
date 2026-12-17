@@ -40,7 +40,7 @@ Everything user-facing is in English. Brand: blue #5070f0, black #0d0d10, white;
 - `supabase/schema.sql`: tables, RLS, `doc_update`, coach-only RPCs (`portal_me`, `portal_players`, `portal_set_shortlist`, `portal_request`). Coaches have no direct table access.
 - `supabase/functions/send-profiles`: builds the one-page coach PDF per player (`pdf.js`, pdf-lib, Oswald/Archivo from jsDelivr) and emails it via Gmail SMTP (secrets GMAIL_USER, GMAIL_APP_PASSWORD). Coaches never download PDFs; staff can preview ("Coach PDF" in a player) and resend ("Email the PDFs" on a coach).
 - `supabase/functions/signup-notify`: after a front-page sign-up (`public_signup` returns its id) emails the person a "we received it" message (player: parent in cc) and alerts all admins. Once per sign-up, only within 15 min (`signup_claim_mail`, service role only).
-- `supabase/functions/invite`: sends invitations (kind coach | staff | coach-revoke), writes `profiles` + `convite` on the coach.
+- `supabase/functions/invite`: sends invitations (kind coach | staff | coach-revoke), writes `profiles` + `convite` on the coach. Coach emails attach the one-page guide `site/guides/Coach-Portal-Guide.pdf` (fetched from the live site). Kind "forgot" (no sign-in) sends the Forgot password email through Gmail; it always answers ok and sends at most one a minute per address.
 
 ## Data model (collections)
 - `jogadores` (players), `treinadores` (coaches: cargo "Head Coach" | "Assistant Coach", needs[], historico[] contacts, etapa stage, enviados[], recusados[], okFinal, pedidosPortal[] (estado new|contacted|closed, emailEm; emailFalhou {em, motivo} when the PDF email failed → red "Email failed" on Overview),

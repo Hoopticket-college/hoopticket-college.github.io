@@ -359,6 +359,7 @@ label.f output{min-height:46px;display:flex;align-items:center;padding:8px 12px;
 @media (prefers-reduced-motion:reduce){.cd-card{transition:none}.cd-card:hover{transform:none}}
 .f.miss input,.f.miss select,.f.miss textarea,.miss.grp{outline:2px solid #d24b4b;outline-offset:1px}.f.miss>span,.f.miss{color:#b33a3a}
 @keyframes nudge{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}.sheet.nudge{animation:nudge .25s}
+.clink{color:inherit;text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent);text-underline-offset:3px}.clink:hover{color:var(--accent);text-decoration-color:var(--accent)}
 </style>
 <link rel="stylesheet" href="theme.css"></head><body>
 <div class="wrap">
@@ -546,9 +547,9 @@ function viewOverview(){
   const jf = S.jog.map(j => ({j, f:faltaJog(j)})).filter(x => x.f.length).sort((a,b) => b.f.length - a.f.length);
   const st = (n,l,c,click) => el(click ? "button" : "div",{class:"stat sm",type:click?"button":null,onclick:click||null,style:click?"text-align:left;cursor:pointer;font:inherit;color:inherit":null}, el("span",{class:"l"},l), el("span",{class:"n",style:c?"color:"+c:""}, S.ready ? n : "—"));
   const fuRow = x => { const n = diasAte(x.d), pr = pedido(x);
-    return el("div",{class:"lrow",style:"cursor:default"},
+    return el("div",{class:"lrow",style:"cursor:pointer",title:"Open "+x.t.nome,onclick:rowOpen(x.t.id)},
       el("span",{class:"big",style:"font-size:.95rem;color:var("+(n<0?"--bad":n===0||pr?"--warn":"--fg")+")"}, n === 0 ? "Today" : pr && n > 0 ? "New" : fmtD(x.d)),
-      el("span",{}, el("b",{}, (pr ? "Call" : proxAcao(x.t)||"Follow-up")+" · "+x.t.nome),
+      el("span",{}, el("b",{}, (pr ? "Call" : proxAcao(x.t)||"Follow-up")+" · ", coachLink(x.t)),
         el("span",{class:"meta"}, pr ? ["Portal request", x.t.telefone || "", n < 0 ? (-n)+"d late" : "call by "+fmtD(x.d)].filter(Boolean).join(" · ")
           : [n < 0 ? (-n)+"d late" : ""].filter(Boolean).join(" · ")),
         S.isMgr && S.canWrite && x.h && x.h.id
@@ -562,8 +563,8 @@ function viewOverview(){
     [["all","Everyone"],["mine","Mine"]].map(([v,l]) => el("button",{class:"chip",type:"button",style:"min-height:30px;padding:0 10px;font-size:.78rem","aria-pressed":String((v==="mine") === !!S.todoMine),onclick:()=>{ S.todoMine = v === "mine"; render(); }}, l))) : null;
   const bTodo = box(mgr ? "Contact coaches" : "My coaches to contact", mgr ? (S.todoMine ? "Due today or late, yours and unassigned, plus new coaches." : "Due today or late, yours first, plus new coaches.") : "Your calls and follow-ups (and unassigned ones) due today or late, plus coaches not contacted yet.",
     !hojeL.length && !semC.length ? vazio(S.jog.length || S.trein.length ? "Nothing due. Nice work." : "Start by adding a coach or a player.") :
-    el("div",{}, hojeL.map(fuRow), semC.map(t => el("div",{class:"lrow",style:"cursor:default"}, el("span",{class:"big",style:"font-size:.95rem;color:var(--warn)"},"New"),
-      el("span",{}, el("b",{},"First contact · "+t.nome), el("span",{class:"meta"}, t.universidade || "")),
+    el("div",{}, hojeL.map(fuRow), semC.map(t => el("div",{class:"lrow",style:"cursor:pointer",title:"Open "+t.nome,onclick:rowOpen(t.id)}, el("span",{class:"big",style:"font-size:.95rem;color:var(--warn)"},"New"),
+      el("span",{}, el("b",{},"First contact · ", coachLink(t)), el("span",{class:"meta"}, t.universidade || "")),
       S.canWrite ? el("button",{class:"btn sm primary",type:"button",onclick:()=>openContact(t)},"Log it") : el("span",{})))),
     el("span",{style:"display:flex;gap:6px;align-items:center"}, todoSw, hojeL.length + semC.length ? el("span",{class:"pill p-bad"}, hojeL.length + semC.length) : null));
   const bGaps = box("Complete player info", "Player profiles missing information. Tap one to fill it in.",
@@ -720,6 +721,9 @@ function portalOv(ts){
   b.id = "portalBox"; return b;
 }
 function abrirCoach(id){ S.tSel = id; go("trein"); }
+// Coach names on the Overview open the coach; a click anywhere else on the row does too (but not on its buttons or menus).
+const coachLink = t => el("a",{href:"#",class:"clink",onclick:e=>{ e.preventDefault(); e.stopPropagation(); abrirCoach(t.id); }}, t.nome);
+const rowOpen = id => e => { if (!e.target.closest("button,select,a,label,input")) abrirCoach(id); };
 // Red strip on the Overview when a PDF email to a coach did not go out.
 function failAlert(ts){
   const f = ts.flatMap(t => portalDe(t).filter(mailFalhou).map(x => ({...x, t})));

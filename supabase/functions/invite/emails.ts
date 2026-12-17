@@ -27,6 +27,7 @@ export function inviteHtml(o: { papel: string; nome: string; email: string; link
       <a href="${esc(link)}" style="display:inline-block;padding:15px 34px;color:#ffffff;text-decoration:none;font-weight:bold;font-size:16px;letter-spacing:.3px">Create my password</a>
     </td></tr></table>
     <p style="margin:12px 0 0;text-align:center;font-size:12px;color:#5d6272">Takes less than a minute. Your login is <b style="color:#0d0d10">${esc(email)}</b></p>
+    <p style="margin:18px 0 0;padding:12px 14px;background:#f4f6fb;border-left:3px solid #5070f0;font-size:13px;line-height:1.5;color:#2a2d38"><b>Please read the attached one-page guide</b> (Coach Portal Guide, PDF). It shows how to find players, ask for their profiles and reach us in under two minutes.</p>
   </td></tr>
 
   <!-- How it works -->
