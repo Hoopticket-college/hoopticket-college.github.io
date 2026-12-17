@@ -86,3 +86,4 @@ header.top .bell{border-radius:999px!important}
 
 /* dark mode keeps the same night tones */
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .card{border-color:#24306f!important}}
+.head .cta{background:#fff!important;border-color:#fff!important;color:#05060d!important}.head .cta:hover{background:#e9ebf2!important}
