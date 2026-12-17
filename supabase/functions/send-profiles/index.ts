@@ -21,17 +21,18 @@ const GMAIL_USER = (Deno.env.get("GMAIL_USER") || "").trim();
 const GMAIL_PASS = (Deno.env.get("GMAIL_APP_PASSWORD") || "").replace(/\s+/g, "");
 const MAX = 10;
 const SITE = (Deno.env.get("SITE_URL") || "https://startling-belekoy-a5c847.netlify.app").replace(/\/+$/, "");
-// Brand fonts (Oswald, Archivo · SIL Open Font License) and the logo, loaded once per worker.
+// Brand fonts (Hanken Grotesk, Space Grotesk · SIL Open Font License) and the logo for dark backgrounds, loaded once per worker.
 const FONT = "https://cdn.jsdelivr.net/npm/@fontsource/";
 let assetsP: Promise<Doc> | null = null;
 const grab = async (u: string) => { const r = await fetch(u); if (!r.ok) throw new Error("fetch " + u); return new Uint8Array(await r.arrayBuffer()); };
 const loadAssets = () => assetsP ??= (async () => {
-  const [oswald600, archivo400, archivo600] = await Promise.all([
-    grab(FONT + "oswald@5.0.17/files/oswald-latin-600-normal.woff"),
-    grab(FONT + "archivo@5.0.17/files/archivo-latin-400-normal.woff"),
-    grab(FONT + "archivo@5.0.17/files/archivo-latin-600-normal.woff")]);
-  const logo = await grab(SITE + "/logo.png").catch(() => null);
-  return { oswald600, archivo400, archivo600, logo };
+  const [hg300, hg400, hg600, sg500] = await Promise.all([
+    grab(FONT + "hanken-grotesk@5.2.8/files/hanken-grotesk-latin-300-normal.woff"),
+    grab(FONT + "hanken-grotesk@5.2.8/files/hanken-grotesk-latin-400-normal.woff"),
+    grab(FONT + "hanken-grotesk@5.2.8/files/hanken-grotesk-latin-600-normal.woff"),
+    grab(FONT + "space-grotesk@5.2.8/files/space-grotesk-latin-500-normal.woff")]);
+  const logo = await grab(SITE + "/logo-dark.png").catch(() => null);
+  return { hg300, hg400, hg600, sg500, logo };
 })().catch(e => { assetsP = null; throw e; });
 
 const CORS = {
@@ -61,10 +62,10 @@ function emailHtml(coach: Doc, players: Doc[]) {
   const list = players.map(j => `<li style="margin:0 0 6px">${esc(j.nome)}${j.posicao ? ` <span style="color:#5d6272">· ${esc(j.posicao)}</span>` : ""}</li>`).join("");
   return `<!doctype html><html><body style="margin:0;background:#f4f6fb;font-family:Arial,Helvetica,sans-serif;color:#0d0d10">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f6fb;padding:28px 12px"><tr><td align="center">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:12px;overflow:hidden">
-<tr><td style="background:#0d0d10;padding:22px 28px;border-bottom:4px solid #5070f0">
-<div style="font:bold 12px Arial;letter-spacing:2px;color:#a0b2ff">HOOPTICKET COLLEGE</div>
-<div style="font:bold 22px Arial;color:#ffffff;margin-top:6px">Your player profiles</div></td></tr>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;overflow:hidden">
+<tr><td style="background:#05060d;padding:24px 28px;border-bottom:3px solid #5070f0">
+<div style="font:12px Arial;letter-spacing:2px;color:#c9cede;border-top:1px solid #2a2e3a;padding-top:10px">HOOPTICKET COLLEGE</div>
+<div style="font:300 26px Arial;color:#ffffff;margin-top:8px">Your player profiles</div></td></tr>
 <tr><td style="padding:26px 28px;font-size:15px;line-height:1.55">
 <p style="margin:0 0 14px">Hi${name ? " Coach " + esc(name) : " Coach"},</p>
 <p style="margin:0 0 14px">Thank you for your interest. Attached you'll find one PDF profile for each player you asked about:</p>
