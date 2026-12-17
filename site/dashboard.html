@@ -1086,7 +1086,7 @@ function guardarNeeds(t, needs, now_){
   };
   if (now_) go_(); else saveTimer = setTimeout(go_, 700);
 }
-const CT_F = [["all","All"],["mine","Mine"],["none","No owner"],["late","Late"],["never","Never contacted"],["portal","Portal request"]];
+const CT_F = [["all","All"],["mine","Mine"],["none","Unassigned"],["late","Late"],["never","Never contacted"],["portal","Portal request"]];
 const ctLate = t => { const d = proxFU(t); return !!d && diasAte(d) < 0 && !["committed","lost"].includes(etapaDe(t)); };
 const ctPortal = t => portalDe(t).some(r => estadoDe(r) === "new");
 const ctFiltro = (t, f) => f === "mine" ? donoCoach(t) === S.uid : f === "none" ? !donoCoach(t) : f === "late" ? ctLate(t) : f === "never" ? !histDe(t).length : f === "portal" ? ctPortal(t) : true;
@@ -1123,11 +1123,11 @@ function viewTrein(){
     if (!d) return el("span",{class:"meta"},"Not planned"); const n = diasAte(d), a = proxAcao(x) || "Follow-up";
     return el("span",{style: n < 0 ? "color:var(--bad);font-weight:600" : n === 0 ? "color:var(--warn);font-weight:600" : ""}, (n < 0 ? "Late · " : n === 0 ? "Today · " : "")+a+" · "+fmtD(d)); };
   const ult = x => { const h = histDe(x)[0]; return h ? fmtD(h.data) : "—"; };
-  const dono = x => S.isMgr && S.canWrite ? el("select",{class:"inp ct-own","aria-label":"Owner of "+x.nome,onclick:e=>e.stopPropagation(),onkeydown:e=>e.stopPropagation(),onchange:e=>setDono(x, e.target.value)},
-      [{v:"",l:"No owner"}, ...donoOpts().slice(1)].map(o => el("option",{value:o.v,selected:o.v===donoCoach(x) || null}, o.l)))
-    : el("span",{class:donoCoach(x) ? "" : "meta"}, donoCoach(x) ? nomeDe(donoCoach(x)) : "No owner");
+  const dono = x => S.isMgr && S.canWrite ? el("select",{class:"inp ct-own","aria-label":"Who handles "+x.nome,onclick:e=>e.stopPropagation(),onkeydown:e=>e.stopPropagation(),onchange:e=>setDono(x, e.target.value)},
+      [{v:"",l:"Unassigned"}, ...donoOpts().slice(1)].map(o => el("option",{value:o.v,selected:o.v===donoCoach(x) || null}, o.l)))
+    : el("span",{class:donoCoach(x) ? "" : "meta"}, donoCoach(x) ? nomeDe(donoCoach(x)) : "Unassigned");
   const tabela = el("div",{class:"ct-tbl",id:"ctTbl",onscroll:e=>{ S.ctTblScroll = e.target.scrollTop; }}, el("table",{},
-    el("thead",{}, el("tr",{}, th("nome","Coach"), th("escola","School","ct-sc"), th("etapa","Stage"), th("dono","Owner"), th("ult","Last contact","ct-x"), th("prox","Next step","ct-x"), el("th",{class:"ct-x"},"Phone"))),
+    el("thead",{}, el("tr",{}, th("nome","Coach"), th("escola","School","ct-sc"), th("etapa","Stage"), th("dono","Handled by"), th("ult","Last contact","ct-x"), th("prox","Next step","ct-x"), el("th",{class:"ct-x"},"Phone"))),
     el("tbody",{id:"ctTb"}, page.map(x => { const L = luzCoach(x);
       return el("tr",{"data-id":x.id,class:x.id === S.tSel ? "on" : "",tabindex:"0",onclick:()=>ctAbrir(x.id),onkeydown:e=>{ if (e.key === "Enter") ctAbrir(x.id); }},
         el("td",{class:"ct-nm"}, novosDe(x).length ? el("span",{class:"ndot",title:"New portal request","aria-label":"New portal request"}) : null, lz(L.c, L.t), el("b",{}, x.nome), x.cargo ? el("span",{class:"ct-role"}, cargoCurto(x.cargo)) : null),
@@ -1212,9 +1212,9 @@ function coachPanel(t, nav){
   const mm = (a, b, pa, pb) => el("div",{class:"minmax"}, hInp(a,pa), el("span",{class:"meta"},"to"), hInp(b,pb));
   const contactos = [t.email, t.telefone].filter(Boolean).join(" · ");
   const tab = S.tTab === "needs" ? "needs" : "pipe";
-  const dono = S.isMgr && S.canWrite ? el("label",{class:"meta",style:"display:flex;gap:6px;align-items:center"}, "Owner",
-      el("select",{class:"ct-hsel","aria-label":"Owner of "+t.nome,onchange:e=>setDono(t, e.target.value)}, [{v:"",l:"No owner"}, ...donoOpts().slice(1)].map(o => el("option",{value:o.v,selected:o.v===donoCoach(t) || null}, o.l))))
-    : el("span",{class:"meta"}, "Owner: "+(donoCoach(t) ? nomeDe(donoCoach(t)) : "nobody"));
+  const dono = S.isMgr && S.canWrite ? el("label",{class:"meta",style:"display:flex;gap:6px;align-items:center"}, "Handled by",
+      el("select",{class:"ct-hsel","aria-label":"Who handles "+t.nome,onchange:e=>setDono(t, e.target.value)}, [{v:"",l:"Unassigned"}, ...donoOpts().slice(1)].map(o => el("option",{value:o.v,selected:o.v===donoCoach(t) || null}, o.l))))
+    : el("span",{class:"meta"}, "Handled by "+(donoCoach(t) ? nomeDe(donoCoach(t)) : "nobody yet"));
   const tabBar = el("div",{class:"ct-tabs",role:"tablist"},
     [["pipe","Pipeline & contacts"],["needs","Needs · "+openNeeds(t).length]].map(([v,l]) => el("button",{role:"tab",type:"button","aria-selected":String(tab===v),onclick:()=>{ S.tTab = v; S.ctDrScroll = 0; render(); }}, l)));
   return el("div",{class:"tr-main"},
@@ -1222,7 +1222,7 @@ function coachPanel(t, nav){
       el("div",{class:"ct-top"},
         el("div",{}, nav ? el("div",{class:"meta",style:"font-size:.8rem"}, nav.pos) : null, el("h2",{}, t.nome), el("div",{class:"meta"}, [t.cargo, t.universidade, t.divisao, t.genero==="F" ? "Women's" : "Men's"].filter(Boolean).join(" · ")+(contactos ? " · "+contactos : ""))),
         nav ? el("div",{class:"ct-nav"}, el("button",{class:"btn sm",type:"button","aria-label":"Previous coach",onclick:nav.prev},"‹"), el("button",{class:"btn sm",type:"button","aria-label":"Next coach",onclick:nav.next},"›"), el("button",{class:"btn sm",type:"button","aria-label":"Close",onclick:nav.close},"✕")) : null),
-      el("div",{class:"ct-act"}, dono, el("span",{class:"sp"}), S.isOwner ? el("a",{class:"btn sm",href:"portal.html?view="+encodeURIComponent(t.id),target:"_blank",rel:"noopener",title:"See the Coach Portal as this coach sees it (read-only)"},"Coach view") : null, S.canWrite && S.isMgr && openNeeds(t).length ? el("button",{class:"btn sm primary",type:"button",style:"border-color:var(--brand)",onclick:()=>okFinal(t)},"Final OK") : null,
+      el("div",{class:"ct-act"}, dono, el("span",{class:"sp"}), null, S.canWrite && S.isMgr && openNeeds(t).length ? el("button",{class:"btn sm primary",type:"button",style:"border-color:var(--brand)",onclick:()=>okFinal(t)},"Final OK") : null,
         S.canWrite && openNeeds(t).length ? el("button",{class:"btn sm",type:"button",onclick:()=>partilharNeeds(t)},"Copy all needs") : null,
         el("button",{class:"btn sm",type:"button",onclick:()=>openCoach(t)},"Edit coach"))),
     tabBar,
@@ -1485,7 +1485,7 @@ function openCoach(t){
     field("City / state", el("input",{id:"c-cid",value:p.cidade||""})),
     field("Email", el("input",{id:"c-mail",type:"email",value:p.email||""})),
     field("Phone / WhatsApp", el("input",{id:"c-tel",type:"tel",value:p.telefone||""})),
-    S.isMgr ? field("Owner · handles this coach", sel("c-dono", [{v:"",l:"No owner"}, ...donoOpts().slice(1)], p.responsavel||""), "full") : null,
+    S.isMgr ? field("Handled by · our person for this coach", sel("c-dono", [{v:"",l:"Unassigned"}, ...donoOpts().slice(1)], p.responsavel||""), "full") : null,
     acessoPortalBox(p, "c"),
     el("div",{class:"sec"},"School"),
     field("Scholarships available", el("input",{id:"c-bolsas",value:p.bolsas||"",placeholder:"e.g. 1 full + 2 partial"}), "full"),
@@ -1506,7 +1506,7 @@ function openCoach(t){
     const ref = p.id ? S.db.collection("treinadores").doc(p.id) : S.db.collection("treinadores").doc();
     d.atualizadoPor = S.uid || "";
     if (!(await write(() => p.id ? ref.update(d) : ref.set({...d, pedido:PED0(), enviados:[], criado:now(), criadoPor:S.uid||""}), t ? "Coach saved" : "Coach added"))) return;
-    if ("responsavel" in d) autoLog("owner:"+ref.id, "Owner of "+d.nome+" → "+(d.responsavel ? nomeDe(d.responsavel) : "nobody"), "Coach outreach", {treinadorId:ref.id});
+    if ("responsavel" in d) autoLog("owner:"+ref.id, d.nome+" now handled by "+(d.responsavel ? nomeDe(d.responsavel) : "nobody"), "Coach outreach", {treinadorId:ref.id});
     autoLog("coach:"+ref.id, (t ? "Updated coach " : "Added coach ")+d.nome, "Coach outreach", {treinadorId:ref.id});
     portalAfterSave(ref.id, p, d);
     if (!t){ S.tSel = ref.id; go("trein"); }
@@ -1833,17 +1833,17 @@ function prazosBox(){
 function donosBox(solto){
   const cs = S.trein.slice().sort((a,b) => (!!donoCoach(a) - !!donoCoach(b)) || byName(a,b)), sem = cs.filter(t => !donoCoach(t)).length;
   return el("section",{class:"box",style:"gap:8px"},
-    el("div",{class:"row"}, el("div",{}, el("h3",{},"Coach owners"), el("p",{class:"hint"},"Each coach's portal requests and next steps go to its owner. A single step can still be given to someone else.")),
-      sem ? el("span",{class:"pill p-bad"}, sem+" without owner") : null),
+    el("div",{class:"row"}, el("div",{}, el("h3",{},"Who handles each coach"), el("p",{class:"hint"},"Each coach's portal requests and next steps go to the person who handles it. A single step can still be given to someone else.")),
+      sem ? el("span",{class:"pill p-bad"}, sem+" unassigned") : null),
     !cs.length ? el("p",{class:"meta",style:"margin:0"},"No coaches yet.") :
     el("div",{style:"display:grid;gap:6px"+(solto?"":";max-height:360px;overflow:auto")}, cs.map(t => el("label",{style:"display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center"},
       el("span",{}, el("b",{}, t.nome), t.universidade ? el("span",{class:"meta"}, " · "+t.universidade) : null),
-      el("select",{class:"inp","aria-label":"Owner of "+t.nome,style:"min-height:38px",disabled:!S.canWrite || null,onchange:e=>setDono(t, e.target.value)},
-        [{v:"",l:"No owner"}, ...donoOpts().slice(1)].map(o => el("option",{value:o.v,selected:o.v===donoCoach(t) || null}, o.l)))))));
+      el("select",{class:"inp","aria-label":"Who handles "+t.nome,style:"min-height:38px",disabled:!S.canWrite || null,onchange:e=>setDono(t, e.target.value)},
+        [{v:"",l:"Unassigned"}, ...donoOpts().slice(1)].map(o => el("option",{value:o.v,selected:o.v===donoCoach(t) || null}, o.l)))))));
 }
 async function setDono(t, uid){
   await write(() => S.db.collection("treinadores").doc(t.id).update({responsavel:uid, responsavelEm:now(), responsavelPor:S.uid||"", atualizado:now()}), uid ? t.nome+" → "+nomeDe(uid) : t.nome+": no owner", true);
-  autoLog("owner:"+t.id, "Owner of "+t.nome+" → "+(uid ? nomeDe(uid) : "nobody"), "Coach outreach", {treinadorId:t.id});
+  autoLog("owner:"+t.id, t.nome+" now handled by "+(uid ? nomeDe(uid) : "nobody"), "Coach outreach", {treinadorId:t.id});
 }
 function viewTeam(){
   const who = S.teamWho || "all", rv = S.teamRv || "all", tab = S.teamTab || "review";

@@ -24,9 +24,9 @@ Everything user-facing is in English. Brand: blue #5070f0, black #0d0d10, white;
     Removed from the profile (old values stay in the data, not shown): Intended major, Placement, documents checklist, finances, dominant hand, injuries (shown inside Additional comments when that is empty), academics (GPA, high school, NCAA ID, SAT), club contract & amateurism.
   - Final OK (admin only) → automatically puts a Gmail draft (one PDF per Final-OK player, grouped by need) in the GMAIL_USER Drafts folder via `send-profiles` kind "draft" (IMAP APPEND); "Make Gmail draft" on the banner remakes it. Nothing is sent; staff review, send and log.
   - Team chat (header chat button, staff only): one room for admin + interns, collection `chat` (doc id = author uid + "_" + time; data {texto, em}). Text keeps links as tokens [[j:id]] [[t:id]] [[u:uid]] (# player/coach, @ person) shown as chips. Read state in `membros/<uid>.chatLido` → unread badge ("@" when mentioned) and "Seen by". RLS: staff read; write only your own ids; admin may delete any.
-  - Team (fits one screen): person cards (Everyone, admin, full view, interns A–Z; click to filter) + tabs Review / Steps / Late / Deadlines met / Settings (Access, Step timings, Coach owners).
+  - Team (fits one screen): person cards (Everyone, admin, full view, interns A–Z; click to filter) + tabs Review / Steps / Late / Deadlines met / Settings (Access, Step timings, Who handles each coach).
 - `site/portal.html` – Coach Portal: coaches browse players, mark "I'm interested", request a PDF; requests show up in the dashboard (Portal requests).
-  Coach view (admin only, read-only): "Coach view" in the dashboard header (men's / women's) or in a coach's panel (that coach) opens `portal.html?view=<coach id | g:M | g:F>`; the shim sends header `x-coach-view`, which `portal_view_id()` honours only for admins and only in `portal_me` / `portal_players`.
+  Coach view (admin only, read-only): "Coach view" in the dashboard header (men's / women's) opens `portal.html?view=<coach id | g:M | g:F>`; the shim sends header `x-coach-view`, which `portal_view_id()` honours only for admins and only in `portal_me` / `portal_players`.
 - `tools/pdf/build_pdf.py` – one-page-per-player coach PDF (HTML → PDF with headless Chrome). `build_email.py` – email HTML/text for the Gmail draft.
 - `tools/guide/build_guide.py` – the dashboard guide/presentation PDF.
 - `site/guides/*.pdf` – one-page Coach Portal guide and test checklists (linked in Manuals & contracts).
@@ -43,7 +43,7 @@ Everything user-facing is in English. Brand: blue #5070f0, black #0d0d10, white;
 
 ## Data model (collections)
 - `jogadores` (players), `treinadores` (coaches: cargo "Head Coach" | "Assistant Coach", needs[], historico[] contacts, etapa stage, enviados[], recusados[], okFinal, pedidosPortal[] (estado new|contacted|closed, emailEm; emailFalhou {em, motivo} when the PDF email failed → red "Email failed" on Overview),
-  responsavel = owner uid; a next step belongs to historico[].responsavel if set, else the coach's owner, else whoever logged it),
+  responsavel = uid of the staff member who handles the coach, shown as "Handled by"; a next step belongs to historico[].responsavel if set, else the coach's owner, else whoever logged it),
 - `membros` (uid → nome, papel, vistosPortal {coachId: last request seen, _desde} for the new-request bell), `tarefas/<uid>/itens` (auto work log, private), `revisoes` (admin reviews),
 - `inscricoes` (front-page sign-ups: tipo coach|player, form fields, estado new|added|dismissed, ref to the created doc; written only through `public_signup`),
 - `definicoes/prazos` (step timings in days), `definicoes/equipa` (slots Intern 1/2, gestores = full-view users).
