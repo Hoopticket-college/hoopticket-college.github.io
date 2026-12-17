@@ -28,6 +28,7 @@ Everything user-facing is in English. Brand: blue #5070f0, black #0d0d10, white;
   Coach view (admin only, read-only): "Coach view" in the dashboard header (men's / women's) or in a coach's panel (that coach) opens `portal.html?view=<coach id | g:M | g:F>`; the shim sends header `x-coach-view`, which `portal_view_id()` honours only for admins and only in `portal_me` / `portal_players`.
 - `tools/pdf/build_pdf.py` – one-page-per-player coach PDF (HTML → PDF with headless Chrome). `build_email.py` – email HTML/text for the Gmail draft.
 - `tools/guide/build_guide.py` – the dashboard guide/presentation PDF.
+- `site/guides/*.pdf` – one-page Coach Portal guide and test checklists (linked in Manuals & contracts).
 
 ## Backend (Supabase), see SETUP.md
 - `site/claude-shim.js` implements the original artifact API `use("db" | "user" | "assets")` on Supabase as `window.hoopApi` (claude.ai owns `window.claude`), so page code stays the same:
@@ -40,7 +41,7 @@ Everything user-facing is in English. Brand: blue #5070f0, black #0d0d10, white;
 - `supabase/functions/invite`: sends invitations (kind coach | staff | coach-revoke), writes `profiles` + `convite` on the coach.
 
 ## Data model (collections)
-- `jogadores` (players), `treinadores` (coaches: cargo "Head Coach" | "Assistant Coach", needs[], historico[] contacts, etapa stage, enviados[], recusados[], okFinal, pedidosPortal[] (estado new|contacted|closed, emailEm),
+- `jogadores` (players), `treinadores` (coaches: cargo "Head Coach" | "Assistant Coach", needs[], historico[] contacts, etapa stage, enviados[], recusados[], okFinal, pedidosPortal[] (estado new|contacted|closed, emailEm; emailFalhou {em, motivo} when the PDF email failed → red "Email failed" on Overview),
   responsavel = owner uid; a next step belongs to historico[].responsavel if set, else the coach's owner, else whoever logged it),
 - `membros` (uid → nome, papel, vistosPortal {coachId: last request seen, _desde} for the new-request bell), `tarefas/<uid>/itens` (auto work log, private), `revisoes` (admin reviews),
 - `inscricoes` (front-page sign-ups: tipo coach|player, form fields, estado new|added|dismissed, ref to the created doc; written only through `public_signup`),

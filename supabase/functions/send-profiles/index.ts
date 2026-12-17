@@ -243,14 +243,22 @@ Deno.serve(async (req) => {
   const players = ids.map(id => (rows || []).find(r => r.id === id)?.data as Doc).filter(Boolean);
   if (!players.length) return out(404, { error: "Players not found." });
 
-  if (!GMAIL_USER || !GMAIL_PASS) return out(200, { ok: false, reason: "not_configured" });
+  // A failed send is written on the requests, so the dashboard can warn staff.
+  const markFail = async (motivo: string) => {
+    try {
+      const f = (await getDoc("treinadores/" + tid)) || coach;
+      const l = (Array.isArray(f.pedidosPortal) ? f.pedidosPortal : []).map((r: Doc) => ids.includes(String(r.j)) && !r.emailEm ? { ...r, emailFalhou: { em: new Date().toISOString(), motivo } } : r);
+      await admin.rpc("doc_update", { p_path: "treinadores/" + tid, p_patch: { pedidosPortal: l } });
+    } catch (e) { console.error("markFail", e); }
+  };
+  if (!GMAIL_USER || !GMAIL_PASS) { await markFail("Email is not set up (Gmail in Supabase)."); return out(200, { ok: false, reason: "not_configured" }); }
   try { await send(to, coach, players); }
-  catch (e) { console.error("send failed", e); return out(502, { ok: false, reason: "send_failed", error: "The email could not be sent." }); }
+  catch (e) { console.error("send failed", e); await markFail("Gmail refused the email: " + String((e as Error)?.message || e).slice(0, 140)); return out(502, { ok: false, reason: "send_failed", error: "The email could not be sent." }); }
 
   // Mark the requests as emailed (shown in the dashboard).
   const em = new Date().toISOString();
   const fresh = (await getDoc("treinadores/" + tid)) || coach;
-  const list = (Array.isArray(fresh.pedidosPortal) ? fresh.pedidosPortal : []).map((r: Doc) => ids.includes(String(r.j)) ? { ...r, emailEm: em, emailPara: to } : r);
+  const list = (Array.isArray(fresh.pedidosPortal) ? fresh.pedidosPortal : []).map((r: Doc) => ids.includes(String(r.j)) ? { ...r, emailEm: em, emailPara: to, emailFalhou: null } : r);
   await admin.rpc("doc_update", { p_path: "treinadores/" + tid, p_patch: { pedidosPortal: list } });
   return out(200, { ok: true, to, sent: players.length, em });
 });

@@ -247,6 +247,7 @@ details.near summary{cursor:pointer;font:600 1rem var(--display);text-transform:
 .seg button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
 .miss{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
 .ov{display:grid;gap:12px;grid-template-rows:auto auto minmax(0,1fr)}
+.ov:has(>[role=alert]){grid-template-rows:auto auto auto minmax(0,1fr)}
 .ovtop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .ovtop h2{font-size:1.25rem}.ovtop .hint{margin:0}
 .qa.sm{display:flex;gap:8px}.qa.sm button{padding:10px 16px;gap:0}.qa.sm b{font-size:.95rem}
@@ -553,7 +554,7 @@ function viewOverview(){
     const P = prazos(), meus = P.done.filter(x => x.por === S.uid), ok = meus.filter(x => x.atraso === 0).length;
     const pct = meus.length >= 5 ? Math.round(ok/meus.length*100) : null, atr = P.abertos.filter(x => x.por === S.uid && x.dias < 0).length;
     const semana_ = S.tar.filter(t => t.autor === S.uid && semana(t.criado)).length;
-    return el("div",{class:"ov"}, head,
+    return el("div",{class:"ov"}, head, failAlert(S.trein.filter(t => !donoCoach(t) || donoCoach(t) === S.uid)),
       el("div",{class:"board"}, st(hojeL.length,"Due today / late", hojeL.length ? "var(--bad)" : ""), st(semana_,"My actions this week"),
         st(pct==null ? (meus.length ? meus.length+" of 5" : "—") : pct+"%", pct==null ? "My deadlines met (shown from 5)" : "My deadlines met", pct==null ? "" : pct>=80 ? "var(--ok)" : pct>=50 ? "var(--warn)" : "var(--bad)"), st(atr,"Mine overdue", atr ? "var(--bad)" : "")),
       el("div",{class:"ovgrid c3"}, bTodo, el("div",{class:"ovcol",style:"grid-template-rows:minmax(0,1fr) minmax(0,1fr) auto"}, portalOv(S.trein.filter(t => !donoCoach(t) || donoCoach(t) === S.uid)), signupsOv(), bDead), el("div",{class:"ovcol",style:"grid-template-rows:minmax(0,1.3fr) minmax(0,1fr)"}, bGaps, recursosOv())));
@@ -567,7 +568,7 @@ function viewOverview(){
     !env.length ? vazio("No players sent yet.") :
     el("div",{}, env.slice(0,20).map(e => el("button",{class:"lrow",type:"button",onclick:()=>{ S.tSel = e.t.id; go("trein"); }},
       el("span",{class:"big",style:"font-size:.95rem"}, fmtD(e.d)), el("span",{}, el("b",{}, jogName(e.j)), el("span",{class:"meta"}, "→ "+e.t.nome)), el("span",{})))));
-  return el("div",{class:"ov"}, head,
+  return el("div",{class:"ov"}, head, failAlert(S.trein),
     el("div",{class:"board b5"}, st(S.jog.length,"Players",null,()=>go("jog")), st(S.trein.length,"Coaches",null,()=>go("trein")), st(ab.length,"Open needs","var(--accent)"),
       st(hojeL.length,"Due today / late", hojeL.length ? "var(--bad)" : ""), st(pr.length,"Portal requests", pr.length ? "var(--accent)" : "")),
     el("div",{class:"ovgrid c4 r1"}, bTodo, bGaps,
@@ -684,12 +685,22 @@ function portalOv(ts){
       return el("button",{class:"lrow",type:"button",onclick:()=>abrirCoach(x.t.id)},
         el("span",{class:"big",style:"font-size:.95rem;color:var(--accent)"}, fmtD((x.d||"").slice(0,10))),
         el("span",{}, el("b",{}, nv ? el("span",{class:"ndot","aria-label":"New"}) : null, jogName(x.j)), el("span",{class:"meta"}, "← "+x.t.nome+(S.isMgr ? " · "+quem(donoCoach(x.t)) : ""))),
-        estadoDe(x) === "contacted" ? el("span",{class:"pill p-ok"},"Contacted")
+        mailFalhou(x) ? el("span",{class:"pill p-bad",title:motivoFalha(x)},"Email failed")
+          : estadoDe(x) === "contacted" ? el("span",{class:"pill p-ok"},"Contacted")
           : x.ligarAte ? el("span",{class:"pill "+(diasAte(x.ligarAte) < 0 ? "p-bad" : "p-warn")},"Call by "+fmtD(x.ligarAte)) : el("span",{class:"pill p-acc"},"New")); })),
-    n ? el("span",{class:"pill p-bad"}, n+" new") : pr.length ? el("span",{class:"pill p-acc"}, pr.length) : null);
+    pr.some(mailFalhou) ? el("span",{class:"pill p-bad",title:"PDF emails that did not go out"}, pr.filter(mailFalhou).length+" email failed") : n ? el("span",{class:"pill p-bad"}, n+" new") : pr.length ? el("span",{class:"pill p-acc"}, pr.length) : null);
   b.id = "portalBox"; return b;
 }
 function abrirCoach(id){ S.tSel = id; go("trein"); }
+// Red strip on the Overview when a PDF email to a coach did not go out.
+function failAlert(ts){
+  const f = ts.flatMap(t => portalDe(t).filter(mailFalhou).map(x => ({...x, t})));
+  if (!f.length) return null;
+  const cs = [...new Map(f.map(x => [x.t.id, x.t])).values()];
+  return el("div",{class:"reqsum",role:"alert",style:"background:var(--bad-soft,#fde7e7);border:1px solid var(--bad);margin:0"},
+    el("span",{}, el("b",{style:"color:var(--bad)"},"⚠ Email failed"), " · "+f.length+(f.length===1?" player PDF":" player PDFs")+" did not reach "+cs.map(t => t.nome).join(", ")+". "+motivoFalha(f[0])),
+    el("button",{class:"btn sm primary",type:"button",style:"margin-left:auto",onclick:()=>abrirCoach(cs[0].id)}, "Open coach"));
+}
 function fitOverview(){
   const o = document.querySelector(".ov"); if (!o) return;
   // One screen only when there is room for it; on short screens (or zoomed in) the boxes keep a readable height and the page scrolls.
@@ -700,6 +711,9 @@ function fitOverview(){
 }
 window.addEventListener("resize", fitOverview);
 const portalDe = t => Array.isArray(t.pedidosPortal) ? t.pedidosPortal : [];
+// A request whose PDF email failed (recorded by send-profiles), or that is still not emailed 15 minutes after the coach asked.
+const mailFalhou = x => !x.emailEm && estadoDe(x) !== "closed" && (!!x.emailFalhou || (x.d && Date.now() - Date.parse(x.d) > 15*60*1000));
+const motivoFalha = x => x.emailFalhou && x.emailFalhou.motivo ? x.emailFalhou.motivo : "The PDF email to the coach did not go out. Open the coach and use \u201cEmail the PDFs\u201d.";
 // Opens the PDF a coach receives by email for this player (from the saved data).
 async function previewPdf(jid, tid){
   const w = window.open("", "_blank");
@@ -726,7 +740,7 @@ function portalBox(t){
         el("span",{}, el("b",{}, el("button",{type:"button",style:"all:unset;cursor:pointer",onclick:()=>{ if (j) openPlayer(j); }}, jogName(x.j))),
           el("span",{class:"meta"}, (j && j.posicao ? j.posicao+" · " : "")+"requested on "+fmtD((x.d||"").slice(0,10))+(x.telefone ? " · "+x.telefone : "")),
           el("span",{style:"display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:4px"},
-            x.emailEm ? el("span",{class:"pill p-ok",title:"PDF emailed to "+(x.emailPara||"the coach")},"Emailed") : el("span",{class:"pill",title:"The PDF has not been emailed yet"},"Not emailed"),
+            x.emailEm ? el("span",{class:"pill p-ok",title:"PDF emailed to "+(x.emailPara||"the coach")},"Emailed") : mailFalhou(x) ? el("span",{class:"pill p-bad",title:motivoFalha(x)},"Email failed") : el("span",{class:"pill",title:"The PDF has not been emailed yet"},"Not emailed"),
             S.canWrite ? el("select",{"aria-label":"Status of this request",style:"font:inherit;font-size:.85rem;padding:2px 6px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:inherit",
               onchange:e => estadoPedido(t, x, e.target.value)}, ESTADOS.map(([v,lb]) => el("option",{value:v,selected:v===k || null}, lb))) : null)),
         el("span",{})); })));
@@ -1127,7 +1141,7 @@ function coachPanel(t, nav){
     oninput:e=>{ need.nome = e.target.value; save(); }, onchange:()=>render()});
   const fillBtn = el("button",{class:"chip",type:"button","aria-pressed":String(need.filled),disabled:!S.canWrite || null,onclick:()=>{ need.filled = !need.filled; guardarNeeds(t, needs, true); render(); }}, need.filled ? "✓ Filled" : "Mark as filled");
   let delArm = false;
-  const delBtn = needs.length > 1 && S.canWrite ? el("button",{class:"btn sm danger",type:"button",onclick:()=>{ if (!delArm){ delArm = true; delBtn.textContent = "Tap again to delete"; return; } needs.splice(idx,1); S.nSel[t.id] = (needs[0]||{}).id; guardarNeeds(t, needs, true); render(); }},"Delete need") : null;
+  const delBtn = S.canWrite && (needs.length > 1 || need.nome || nCrit(p) > 0 || need.filled) ? el("button",{class:"btn sm danger",type:"button",onclick:()=>{ if (!delArm){ delArm = true; delBtn.textContent = "Tap again to delete"; return; } needs.splice(idx,1); if (!needs.length) needs.push({id:"n"+Date.now().toString(36), nome:"", filled:false, pedido:PED0()}); S.nSel[t.id] = (needs[0]||{}).id; guardarNeeds(t, needs, true); render(); }},"Delete need") : null;
   const resBox = el("div",{class:"res"}), sum = el("div",{class:"reqsum",role:"status","aria-live":"polite"});
   const draw = () => {
     const r = resultados(t, p), n = nCrit(p);
