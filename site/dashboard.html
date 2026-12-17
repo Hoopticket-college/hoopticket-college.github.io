@@ -329,6 +329,7 @@ label.f output{min-height:46px;display:flex;align-items:center;padding:8px 12px;
  .bar{grid-template-columns:90px 1fr 28px}
 }
 @media (prefers-reduced-motion:reduce){.cd-card{transition:none}.cd-card:hover{transform:none}}
+@keyframes nudge{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}.sheet.nudge{animation:nudge .25s}
 </style>
 <link rel="stylesheet" href="theme.css"></head><body>
 <div class="wrap">
@@ -659,13 +660,13 @@ function openSignup(x){
     if (coach){ S.tSel = ref.id; go("trein"); } else { const j = S.jog.find(y => y.id === ref.id); if (j) openPlayer(j); }
   };
   modal(el("div",{class:"sheet"},
-    el("div",{class:"row"}, el("h2",{}, (coach ? "Coach sign-up · " : "Player application · ")+(x.nome||"")), el("button",{class:"btn",type:"button","aria-label":"Close",onclick:closeModal},"✕")),
+    el("div",{class:"row"}, el("h2",{}, (coach ? "Coach sign-up · " : "Player application · ")+(x.nome||"")), el("button",{class:"btn",type:"button","aria-label":"Close",onclick:cancelModal},"✕")),
     el("p",{class:"hint"}, "Sent from the website on "+fmtD((x.criado||"").slice(0,10))+". The person agreed to be contacted."),
     el("div",{class:"fields"}, linhas.filter(l => l[1]).map(([l,v]) => el("div",{class:"f",style:"display:grid;gap:2px"}, l, el("b",{style:"font-weight:600;word-break:break-word"},
       /^https:\/\//.test(v) ? el("a",{href:v,target:"_blank",rel:"noopener"}, v) : /@/.test(v) && !/\s/.test(v) ? el("a",{href:"mailto:"+v}, v) : v)))),
     el("p",{class:"hint"}, coach ? "Check that they coach at this college (e.g. the team's staff page). \u201cAdd + portal access\u201d creates the coach and emails the login link right away; \u201cAdd as coach\u201d only creates the coach." : "Adding creates the player, who then shows in the Coach Portal. Complete the profile after."),
     S.canWrite ? el("div",{class:"actions"}, el("button",{class:"btn",type:"button",onclick:()=>write(() => marcar("dismissed"), "Dismissed")},"Dismiss"),
-      el("div",{class:"r"}, el("button",{class:"btn",type:"button",onclick:closeModal},"Close"), coach ? el("button",{class:"btn",type:"button",onclick:()=>add(false)}, "Add as coach") : null,
+      el("div",{class:"r"}, el("button",{class:"btn",type:"button",onclick:cancelModal},"Close"), coach ? el("button",{class:"btn",type:"button",onclick:()=>add(false)}, "Add as coach") : null,
         el("button",{class:"btn primary",type:"button",onclick:()=>add(coach)}, coach ? "Add + portal access" : "Add as player"))) : null));
 }
 // Portal requests box (Overview). Requests not seen yet carry a red dot until that coach is opened.
@@ -775,7 +776,7 @@ function pickCoach(){
   const draw = () => list.replaceChildren(...S.trein.filter(t => !q || norm(t.nome+" "+(t.universidade||"")).includes(norm(q))).sort(byName).map(t =>
     el("button",{class:"lrow",type:"button",onclick:()=>openContact(t)}, lz(luzCoach(t).c, luzCoach(t).t), el("span",{}, el("b",{}, t.nome), el("span",{class:"meta"}, [t.universidade, STAGES[SIDX(etapaDe(t))][1]].filter(Boolean).join(" · "))), el("span",{class:"meta"},"›"))));
   modal(el("div",{class:"sheet",role:"dialog","aria-label":"Log a contact"},
-    el("div",{class:"row"}, el("h2",{},"Which coach?"), el("button",{class:"btn",type:"button","aria-label":"Close",onclick:closeModal},"✕")),
+    el("div",{class:"row"}, el("h2",{},"Which coach?"), el("button",{class:"btn",type:"button","aria-label":"Close",onclick:cancelModal},"✕")),
     el("input",{class:"search",type:"search",placeholder:"Search coach or college…",oninput:e=>{ q = e.target.value; draw(); }}), list));
   draw();
 }
@@ -1267,11 +1268,11 @@ function okFinal(t){
   const tot = ns.reduce((a,x) => a + x.players.length, 0);
   const semVid = ns.flatMap(x => x.players).filter(j => !isYT(j.video));
   modal(el("div",{class:"sheet",role:"dialog","aria-label":"Final OK"},
-    el("div",{class:"row"}, el("h2",{},"Final OK · "+t.nome), el("button",{class:"btn",type:"button","aria-label":"Close",onclick:closeModal},"✕")),
+    el("div",{class:"row"}, el("h2",{},"Final OK · "+t.nome), el("button",{class:"btn",type:"button","aria-label":"Close",onclick:cancelModal},"✕")),
     el("p",{class:"hint",style:"margin:0"}, "Add the season highlights link to each player before confirming. On confirm, a Gmail draft to "+(t.email ? t.email : "this coach (no email on file: add it in Gmail)")+" is made with one PDF per player. Nothing is sent: the draft waits in Gmail → Drafts."),
     ns.map(x => el("div",{class:"box",style:"padding:12px"}, el("h3",{}, x.label+" · "+x.players.length),
       x.players.length ? el("div",{class:"chips"}, x.players.map(j => { const miss = [!isYT(j.video) && "season highlights"].filter(Boolean); return el("span",{class:"chip tag",style:"padding-right:13px",title:miss.length ? "Missing link: "+miss.join(", ") : null}, lz(elig(j).all), " "+j.nome, miss.length ? el("span",{style:"color:var(--bad);font-weight:600"}," · no "+miss.join(" / ")+" link") : null); })) : el("span",{class:"meta"},"No players for this need."))),
-    el("div",{class:"actions"}, el("span",{}), el("div",{class:"r"}, el("button",{class:"btn",type:"button",onclick:closeModal},"Cancel"),
+    el("div",{class:"actions"}, el("span",{}), el("div",{class:"r"}, el("button",{class:"btn",type:"button",onclick:cancelModal},"Cancel"),
       semVid.length ? el("span",{class:"miss",style:"align-self:center"}, semVid.length+(semVid.length===1?" player needs":" players need")+" YouTube links first") : null,
       el("button",{class:"btn primary",type:"button",disabled:(!tot || semVid.length) || null,onclick:()=>write(() => S.db.collection("treinadores").doc(t.id).update({okFinal:{status:"ready", d:now(), needs:ns.map(x => ({id:x.id, label:x.label, players:x.players.map(j => j.id)}))}, ...(() => { const ne = novaEtapa(t, "proposed"); return ne ? {...ne, etapaEm:now()} : {}; })(), atualizado:now()}), "Final OK saved").then(() => { if (S.isOwner) fazerDraft(t); }).then(() => autoLog("okfinal:"+t.id, "Final OK for "+t.nome+" · "+tot+(tot===1?" player":" players"), "Coach outreach", {treinadorId:t.id, detalhe:ns.map(x => x.label+": "+x.players.map(j => j.nome).join(", ")).join("\n")}))},"Confirm "+tot+(tot===1?" player":" players"))))));
 }
@@ -1291,14 +1292,25 @@ function partilhar(js, t, texto){
   const copiar = async () => { try { await navigator.clipboard.writeText(ta.value); toast("Text copied"); } catch(e){ ta.focus(); ta.select(); toast("Select the text and copy it"); } };
   const marcarTodos = t && S.canWrite ? el("button",{class:"btn",type:"button",onclick:async ()=>{ const l = enviadosDe(t).filter(e => !js.some(j => j.id === e.j)).concat(js.map(j => ({j:j.id, d:hoje()}))); await write(() => S.db.collection("treinadores").doc(t.id).update({enviados:l, atualizado:now()}), js.length+(js.length===1?" player":" players")+" marked as sent"); }}, "Mark "+(js.length>1?"all ":"")+"as sent") : null;
   modal(el("div",{class:"sheet",role:"dialog","aria-label":"Profile"},
-    el("div",{class:"row"}, el("h2",{}, js.length>1 ? "Profiles to send" : js[0].nome+" — profile"), el("button",{class:"btn",type:"button","aria-label":"Close",onclick:closeModal},"✕")),
+    el("div",{class:"row"}, el("h2",{}, js.length>1 ? "Profiles to send" : js[0].nome+" — profile"), el("button",{class:"btn",type:"button","aria-label":"Close",onclick:cancelModal},"✕")),
     el("p",{class:"hint",style:"margin:0"},"Ready for the coach. You can edit it before copying."),
     ta, el("div",{class:"chips"}, el("button",{class:"btn primary",type:"button",onclick:copiar},"Copy"), wa, marcarTodos)));
 }
 
 /* ---------- formulários ---------- */
-function modal(inner){ const s = el("div",{class:"scrim",onclick:e=>{ if (e.target===s) closeModal(); }}, inner); $("#modal").replaceChildren(s); document.body.style.overflow = "hidden"; }
-function closeModal(){ $("#modal").replaceChildren(); document.body.style.overflow = ""; }
+// Pop-ups: a click outside closes only when it started outside too (selecting text and releasing outside no longer
+// closes it), and a pop-up with unsaved typing never closes by a click outside or Esc: only Save, or Cancel / ✕ after a confirm.
+let modalDirty = false;
+function modal(inner){
+  let downOut = false;
+  const s = el("div",{class:"scrim",onpointerdown:e=>{ downOut = e.target===s; },onclick:e=>{ if (e.target===s && downOut) tryClose(); downOut = false; }}, inner);
+  s.addEventListener("input", () => { modalDirty = true; }); s.addEventListener("change", e => { if (e.isTrusted) modalDirty = true; });
+  modalDirty = false; $("#modal").replaceChildren(s); document.body.style.overflow = "hidden"; }
+function tryClose(){ if (!$("#modal").firstChild) return;
+  if (modalDirty){ toast("You have unsaved changes. Save, or Cancel to discard them."); const f = $("#modal .sheet"); if (f){ f.classList.remove("nudge"); void f.offsetWidth; f.classList.add("nudge"); } return; }
+  closeModal(); }
+function cancelModal(){ if (modalDirty && !confirm("Discard your unsaved changes?")) return; closeModal(); }
+function closeModal(){ modalDirty = false; $("#modal").replaceChildren(); document.body.style.overflow = ""; }
 const field = (l, i, c) => el("label",{class:"f"+(c?" "+c:"")}, l, i);
 const grp = (l, i) => el("div",{class:"f grp full",role:"group","aria-label":l.split(" ·")[0]}, el("span",{}, l), i);
 const CARGOS = ["Head Coach","Assistant Coach"];
@@ -1310,10 +1322,10 @@ const numVal = id => { const v = val(id).replace(",","."); return v === "" || is
 function sheet(title, body, save, del){
   const conf = el("div",{class:"confirm",hidden:true},"Delete permanently?", el("div",{class:"chips"}, el("button",{class:"btn sm",type:"button",onclick:()=>{conf.hidden=true;}},"Cancel"), el("button",{class:"btn sm danger",type:"button",onclick:del},"Delete")));
   modal(el("form",{class:"sheet",onsubmit:e=>{ e.preventDefault(); save(); }},
-    el("div",{class:"row"}, el("h2",{},title), el("button",{class:"btn",type:"button","aria-label":"Close",onclick:closeModal},"✕")),
+    el("div",{class:"row"}, el("h2",{},title), el("button",{class:"btn",type:"button","aria-label":"Close",onclick:cancelModal},"✕")),
     body, conf,
     el("div",{class:"actions"}, del && S.canWrite ? el("button",{class:"btn danger",type:"button",onclick:()=>{conf.hidden=false;}},"Delete") : null,
-      el("div",{class:"r"}, el("button",{class:"btn",type:"button",onclick:closeModal},"Cancel"), S.canWrite ? el("button",{class:"btn primary",type:"submit"},"Save") : null))));
+      el("div",{class:"r"}, el("button",{class:"btn",type:"button",onclick:cancelModal},"Cancel"), S.canWrite ? el("button",{class:"btn primary",type:"submit"},"Save") : null))));
 }
 const strip = o => { const {id, ...r} = o; return r; };
 function openPlayer(j){
@@ -1659,7 +1671,7 @@ function mergeTar(){
     return o; }));
 }
 function subTar(uid){ if (!uid || S.tarSub[uid]) return; S.tarSub[uid] = true;
-  S.db.collection(TP(uid)).onSnapshot(s => { S.tarMap[uid] = s.docs.map(d => ({id:d.id, ...d.data()})); mergeTar(); loadNames(); render(); }, () => {}); }
+  S.db.collection(TP(uid)).onSnapshot(s => { S.tarMap[uid] = s.docs.map(d => ({id:d.id, ...d.data()})); mergeTar(); loadNames(); renderSoft(); }, () => {}); }
 const TT = ["Player scouting","Player profile / data","Documents","Videos","Coach outreach","Admin","Other"];
 const RV = {pending:["Pending review","p-warn"], approved:["Approved","p-ok"], changes:["Changes requested","p-bad"]};
 S.slots = [{label:"Intern 1",uid:""},{label:"Intern 2",uid:""}]; S.membros = {}; S.gestores = []; S.isMgr = false;
@@ -1870,10 +1882,10 @@ function taskCard(t, P){
 }
 function review(t, v){
   modal(el("form",{class:"sheet",onsubmit:e=>{ e.preventDefault(); write(() => S.db.doc("revisoes/"+t.autor+"_"+t.id).set({revisao:v, comentario:val("r-com"), revistoPor:S.uid||"", revistoEm:now(), autor:t.autor, tarefa:t.id}), v==="approved" ? "Approved" : "Changes requested"); }},
-    el("div",{class:"row"}, el("h2",{}, v==="approved" ? "Approve" : "Request changes"), el("button",{class:"btn",type:"button","aria-label":"Close",onclick:closeModal},"✕")),
+    el("div",{class:"row"}, el("h2",{}, v==="approved" ? "Approve" : "Request changes"), el("button",{class:"btn",type:"button","aria-label":"Close",onclick:cancelModal},"✕")),
     el("p",{class:"hint",style:"margin:0"}, nomeDe(t.autor)+" · "+t.titulo),
     field(v==="approved" ? "Comment (optional)" : "What needs to change", el("textarea",{id:"r-com",required:v==="changes" || null}, t.comentario||"")),
-    el("div",{class:"actions"}, el("span",{}), el("div",{class:"r"}, el("button",{class:"btn",type:"button",onclick:closeModal},"Cancel"), el("button",{class:"btn primary",type:"submit"}, v==="approved" ? "Approve" : "Send back")))));
+    el("div",{class:"actions"}, el("span",{}), el("div",{class:"r"}, el("button",{class:"btn",type:"button",onclick:cancelModal},"Cancel"), el("button",{class:"btn primary",type:"submit"}, v==="approved" ? "Approve" : "Send back")))));
 }
 function openTask(t){
   const p = t || {};
@@ -1918,9 +1930,16 @@ function render(){
   if (S.view === "trein" && document.activeElement && document.activeElement.closest && (document.activeElement.closest(".req") || document.activeElement.closest(".nhead"))) return;
   v.replaceChildren(({geral:viewOverview, jog:viewJog, trein:viewTrein, team:viewTeam, pipe:viewPipe}[S.view] || viewOverview)()); fitOverview(); sino(); if (S.view === "team") requestAnimationFrame(tmAltura);
 }
+// Live updates from teammates redraw the page; while you are typing in it (or left unsaved text), they wait.
+const busyTyping = () => { const v = $("#view"), a = document.activeElement;
+  return !!(v && ((a && v.contains(a) && a.matches("input,textarea,select,[contenteditable]")) || v.querySelector("[data-dirty]"))); };
+function renderSoft(){ if (S.ready && busyTyping()){ S.renderLater = true; return; } S.renderLater = false; render(); }
+document.addEventListener("input", e => { const v = $("#view"); if (v && v.contains(e.target) && e.target.matches("input,textarea") && !e.target.matches("[type=search],.q,[data-filter]")) e.target.setAttribute("data-dirty",""); });
+document.addEventListener("focusout", () => setTimeout(() => { if (S.renderLater && !busyTyping()) renderSoft(); }, 300));
+setInterval(() => { if (S.renderLater && !busyTyping()) renderSoft(); }, 4000);
 document.querySelectorAll("nav.tabs button").forEach(b => b.addEventListener("click", () => go(b.dataset.view)));
 document.getElementById("bell").addEventListener("click", irPedidos);
-document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") tryClose(); });
 try { const m = localStorage.getItem("hcModo"); if (m === "lista" || m === "cartoes") S.modo = m; } catch(e){}
 render();
 
@@ -1936,7 +1955,7 @@ render();
     const m = {...cur, nome:nm, papel: S.isOwner ? "owner" : "team", ultimoAcesso:now(), vistosPortal: cur.vistosPortal || {_desde: now()}};
     S.membros[S.uid] = m; await db.doc("membros/"+S.uid).set(m); } } catch(e){}
   const need = new Set(["jogadores","treinadores","tarefas"]);
-  const done = k => { need.delete(k); if (!need.size){ clearTimeout(timer); S.ready = true; } render(); };
+  const done = k => { need.delete(k); if (!need.size){ clearTimeout(timer); S.ready = true; } renderSoft(); };
   const map = s => s.docs.map(d => ({id:d.id, ...d.data()}));
   const stamp = () => { $("#status").textContent = "Synced · "+new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}); };
   const err = () => { $("#status").textContent = "Connection lost. Reload the page."; };
@@ -1946,12 +1965,12 @@ render();
     const ct = s.docs.find(x => x.id === "contacto"); S.contacto = ct ? (ct.data()||{}) : {};
     const rc = s.docs.find(x => x.id === "recursos"); S.recursos = rc && Array.isArray((rc.data()||{}).itens) ? rc.data().itens : [];
     const e = s.docs.find(x => x.id === "equipa"); const ed = e ? (e.data()||{}) : {}; const sl = ed.slots; if (Array.isArray(sl) && sl.length) S.slots = sl;
-    S.gestores = Array.isArray(ed.gestores) ? ed.gestores : []; mgrSync(); autoSlots(); render(); }, () => {});
+    S.gestores = Array.isArray(ed.gestores) ? ed.gestores : []; mgrSync(); autoSlots(); renderSoft(); }, () => {});
   subTar(S.uid);
-  db.collection("inscricoes").onSnapshot(s => { S.insc = map(s); render(); }, () => {});
-  db.collection("membros").onSnapshot(s => { s.docs.forEach(d => { S.membros[d.id] = d.data()||{}; if (S.isOwner) subTar(d.id); }); autoSlots(); loadNames(); render(); }, () => {});
+  db.collection("inscricoes").onSnapshot(s => { S.insc = map(s); renderSoft(); }, () => {});
+  db.collection("membros").onSnapshot(s => { s.docs.forEach(d => { S.membros[d.id] = d.data()||{}; if (S.isOwner) subTar(d.id); }); autoSlots(); loadNames(); renderSoft(); }, () => {});
   if (S.isOwner){
-    db.collection("revisoes").onSnapshot(s => { S.revMap = Object.fromEntries(s.docs.map(d => [d.id, d.data()])); mergeTar(); render(); }, () => {});
+    db.collection("revisoes").onSnapshot(s => { S.revMap = Object.fromEntries(s.docs.map(d => [d.id, d.data()])); mergeTar(); renderSoft(); }, () => {});
   }
   done("tarefas");
 })();
