@@ -533,7 +533,7 @@ const box = (titulo, hint, corpo, extra) => el("section",{class:"box ovb"}, el("
 const vazio = t => el("div",{class:"empty sm"}, t);
 function viewOverview(){
   const mgr = S.isMgr;
-  const ativos = S.trein.filter(t => !["committed","lost"].includes(etapaDe(t)));
+  const ativos = S.trein.filter(t => !fechado(t));
   const fu = ativos.map(t => ({t, h:histDe(t)[0], d:proxFU(t)})).filter(x => x.d);
   const dono = x => donoDe(x.h, x.t) === S.uid;
   // Interns see their own steps (and unassigned ones); managers can switch between everyone and theirs.
@@ -1087,14 +1087,14 @@ function guardarNeeds(t, needs, now_){
   if (now_) go_(); else saveTimer = setTimeout(go_, 700);
 }
 const CT_F = [["all","All"],["mine","Mine"],["none","Unassigned"],["late","Late"],["never","Never contacted"],["portal","Portal request"]];
-const ctLate = t => { const d = proxFU(t); return !!d && diasAte(d) < 0 && !["committed","lost"].includes(etapaDe(t)); };
+const ctLate = t => { const d = proxFU(t); return !!d && diasAte(d) < 0 && !fechado(t); };
 const ctPortal = t => portalDe(t).some(r => estadoDe(r) === "new");
 const ctFiltro = (t, f) => f === "mine" ? donoCoach(t) === S.uid : f === "none" ? !donoCoach(t) : f === "late" ? ctLate(t) : f === "never" ? !histDe(t).length : f === "portal" ? ctPortal(t) : true;
 const CT_PG = 50;
 function ctLista(){
   const q = norm(S.tq || ""), f = S.tF || (S.isMgr ? "all" : "mine");
   const k = S.tSort || "prox", d = S.tDir || 1;
-  const val = t => k === "nome" ? norm(t.nome) : k === "escola" ? norm(t.universidade||"") : k === "etapa" ? String(SIDX(etapaDe(t))).padStart(2,"0") : k === "dono" ? norm(donoCoach(t) ? nomeDe(donoCoach(t)) : "~") : k === "ult" ? ((histDe(t)[0]||{}).data || "") : (proxFU(t) && !["committed","lost"].includes(etapaDe(t)) ? proxFU(t) : (histDe(t).length ? "~" : "0"));
+  const val = t => k === "nome" ? norm(t.nome) : k === "escola" ? norm(t.universidade||"") : k === "etapa" ? String(SIDX(etapaDe(t))).padStart(2,"0") : k === "dono" ? norm(donoCoach(t) ? nomeDe(donoCoach(t)) : "~") : k === "ult" ? ((histDe(t)[0]||{}).data || "") : (proxFU(t) && !fechado(t) ? proxFU(t) : (histDe(t).length ? "~" : "0"));
   return S.trein.filter(t => (!q || norm([t.nome,t.universidade,t.divisao,t.cidade,t.telefone,t.email].join(" ")).includes(q)) && ctFiltro(t, f))
     .sort((a,b) => { const x = val(a), y = val(b); return (x > y ? 1 : x < y ? -1 : 0) * d || byName(a,b); });
 }
@@ -1118,7 +1118,7 @@ function viewTrein(){
   const pg = S.tPg || 0, page = list.slice(pg*CT_PG, pg*CT_PG + CT_PG);
   const t = S.trein.find(x => x.id === S.tSel);
   const th = (k, l, cls) => el("th",{class:cls||"",style:"cursor:pointer",onclick:()=>{ S.tDir = S.tSort === k ? -(S.tDir||1) : 1; S.tSort = k; render(); }}, l, el("span",{class:"ar"}, (S.tSort||"prox") === k ? ((S.tDir||1) > 0 ? " ▲" : " ▼") : " ↕"));
-  const nxt = x => { const d = proxFU(x); if (["committed","lost"].includes(etapaDe(x))) return el("span",{class:"meta"},"—");
+  const nxt = x => { const d = proxFU(x); if (fechado(x)) return el("span",{class:"meta"},"—");
     if (!histDe(x).length) return el("span",{style:"color:var(--bad);font-weight:600"},"First contact");
     if (!d) return el("span",{class:"meta"},"Not planned"); const n = diasAte(d), a = proxAcao(x) || "Follow-up";
     return el("span",{style: n < 0 ? "color:var(--bad);font-weight:600" : n === 0 ? "color:var(--warn);font-weight:600" : ""}, (n < 0 ? "Late · " : n === 0 ? "Today · " : "")+a+" · "+fmtD(d)); };
@@ -1561,8 +1561,10 @@ function colProg(j){
 /* ---------- coach traffic light ---------- */
 function luzCoach(t){
   const k = etapaDe(t);
-  if (k === "committed") return {c:"g", t:"Committed"};
-  if (k === "lost") return {c:"x", t:"Closed"};
+  if (k === "committed") return {c:"g", t:"Signed"};
+  if (k === "lost"){ const m = t.fechoMotivo ? "Closed · "+t.fechoMotivo : "Closed";
+    if (!t.voltarEm) return {c:"x", t:m};
+    return diasAte(t.voltarEm) <= 0 ? {c:"r", t:m+" · try again now"} : {c:"x", t:m+" · try again "+fmtD(t.voltarEm)}; }
   const h = histDe(t)[0];
   if (!h) return {c:"r", t:"No contact yet"};
   const fu = proxFU(t), nf = fu ? diasAte(fu) : null, last = -diasAte(h.data);
@@ -1576,26 +1578,30 @@ function luzCoach(t){
 const LZ_ORD = {r:0, a:1, g:2, x:3};
 
 /* ---------- pipeline ---------- */
-const STAGES = [["lead","Lead"],["contact","First contact"],["call","First call"],["needs","Needs received"],["proposed","Players proposed"],["sent","Email sent"],["feedback","Coach feedback"],["offer","Visit / offer"],["committed","Committed"],["lost","Closed"]];
-const NEXT = {"First contact":"Call","Call":"Needs received","Video call":"Needs received","Needs received":"Email sent","Email sent":"Coach feedback","Email received":"Call","WhatsApp / text":"Call","Coach feedback":"Call","Player declined":"New player proposed","New player proposed":"Email sent","Visit / offer":"Coach feedback","Note":"Call"};
+const STAGES = [["lead","New"],["contact","Contacted"],["call","Talking"],["needs","Needs known"],["proposed","Players sent"],["feedback","Interested"],["offer","Offer"],["committed","Signed"],["lost","Closed"]];
+// What each stage means (shown as a tooltip on the stage buttons).
+const STAGE_TIP = {lead:"On our list, not contacted yet", contact:"We wrote to the coach and are waiting for an answer", call:"The coach answered, or we had a call", needs:"We know positions, level, year, spots, scholarship and academic needs", proposed:"Player profiles sent (Final OK → email)", feedback:"The coach wants to know more about one or more players", offer:"A player got an offer", committed:"A player accepted or signed", lost:"Finished, with a reason (and a date to try again)"};
+const MOTIVOS = ["No reply","Not interested","No fit this year","Signed players elsewhere","Other"];
+const NEXT = {"First contact":"Call","Call":"Needs received","Video call":"Needs received","Needs received":"Email sent","Email sent":"Coach feedback","Email received":"Call","WhatsApp / text":"Call","Coach feedback":"Call","Player declined":"New player proposed","New player proposed":"Email sent","Visit / offer":"Coach feedback","Visit":"Coach feedback","Offer":"Call","Signed":"Call","Note":"Call"};
 S.prz = {};
 const addDias = (d, n) => { const t = new Date(d+"T12:00:00"); t.setDate(t.getDate()+n); return t.toISOString().slice(0,10); };
 const prazoStd = (base, passo) => { const n = num(S.prz[passo]); return n != null && base ? addDias(base, n) : ""; };
 const prazoDe = e => e.prazoStd || e.proximo || "";
-const proxAcao = t => { const h = histDe(t)[0]; return h ? (h.proximaAcao || NEXT[h.tipo] || "") : ""; };
+const proxAcao = t => { if (voltar(t)) return "Try again"; const h = histDe(t)[0]; return h ? (h.proximaAcao || NEXT[h.tipo] || "") : ""; };
 const recusadosDe = t => Array.isArray(t.recusados) ? t.recusados : [];
 const rondaDe = t => Math.max(1, +t.ronda || 1);
-/* stage change rule: forward only, except a new proposal after feedback goes back to "Players proposed" and opens a new round */
+/* stage change rule: forward only, except a new proposal after feedback goes back to "Players sent" and opens a new round */
 function novaEtapa(t, alvo){
   const cur = etapaDe(t);
-  if (!alvo || ["committed","lost"].includes(cur)) return null;
+  if (cur === "lost") return alvo && alvo !== "lost" ? {etapa:alvo, reabre:true} : null;   // a new contact reopens a closed coach
+  if (!alvo || cur === "committed") return null;
   if (SIDX(alvo) > SIDX(cur)) return {etapa:alvo};
   if (alvo === "proposed" && SIDX(cur) > SIDX("proposed") && SIDX(cur) < SIDX("offer")) return {etapa:"proposed", ronda:rondaDe(t)+1};
   return null;
 }
 const SIDX = k => Math.max(0, STAGES.findIndex(x => x[0] === k));
-const CTYPES = [["First contact","contact"],["Call","call"],["Video call","call"],["Needs received","needs"],["Email sent","sent"],["Email received","feedback"],["WhatsApp / text",""],["Coach feedback","feedback"],["Player declined","feedback"],["New player proposed","proposed"],["Visit / offer","offer"],["Note",""]];
-const etapaDe = t => t.etapa || (t.okFinal ? "proposed" : (Array.isArray(t.needs) && t.needs.length) || nCrit(pedidoDe(t)) ? "needs" : "lead");
+const CTYPES = [["First contact","contact"],["Call","call"],["Video call","call"],["Email received","call"],["WhatsApp / text",""],["Needs received","needs"],["Email sent","proposed"],["New player proposed","proposed"],["Coach feedback","feedback"],["Player declined",""],["Visit",""],["Offer","offer"],["Signed","committed"],["Note",""]];
+const etapaDe = t => (t.etapa === "sent" ? "proposed" : t.etapa) || (t.okFinal ? "proposed" : (Array.isArray(t.needs) && t.needs.length) || nCrit(pedidoDe(t)) ? "needs" : "lead");
 // Who owns a next step: the person it was assigned to; else the coach's owner; else whoever logged it ("" = unassigned).
 const donoDe = (h, t) => !h ? "" : ("responsavel" in h) ? (h.responsavel || "") : ((t && t.responsavel) || h.por || "");
 // When the step reached its owner (assignment date, or when the coach got this owner if that was later).
@@ -1615,19 +1621,21 @@ async function atribuir(t, hid, uid){
   if (uid) autoLog("assign:"+hid+":"+uid, "Assigned "+((l.find(x => x.id === hid)||{}).proximaAcao || "next step")+" · "+t.nome+" → "+nomeDe(uid), "Coach outreach", {treinadorId:t.id});
 }
 const histDe = t => (Array.isArray(t.historico) ? t.historico : []).slice().sort((a,b) => (b.data||"").localeCompare(a.data||"") || (b.criado||"").localeCompare(a.criado||""));
-const proxFU = t => { const f = histDe(t).map(h => h.proximo).filter(Boolean).sort(); const hj = hoje(); const fut = histDe(t)[0]; return fut && fut.proximo ? fut.proximo : ""; };
+const voltar = t => t.etapa === "lost" && t.voltarEm ? t.voltarEm : "";
+const fechado = t => etapaDe(t) === "committed" || (etapaDe(t) === "lost" && !(t.voltarEm && diasAte(t.voltarEm) <= 0));
+const proxFU = t => { if (voltar(t)) return t.voltarEm; const f = histDe(t).map(h => h.proximo).filter(Boolean).sort(); const hj = hoje(); const fut = histDe(t)[0]; return fut && fut.proximo ? fut.proximo : ""; };
 const diasAte = d => d ? Math.round((new Date(d+"T12:00:00") - new Date(hoje()+"T12:00:00"))/864e5) : null;
-function fuEl(t){ const d = proxFU(t); if (!d || ["committed","lost"].includes(etapaDe(t))) return null; const n = diasAte(d);
+function fuEl(t){ const d = proxFU(t); if (!d || fechado(t)) return null; const n = diasAte(d);
   const a = proxAcao(t) ? proxAcao(t)+" " : "Follow-up ";
   return el("span",{class:"fu"+(n < 0 ? " due" : n <= 2 ? " soon" : "")}, n < 0 ? a+"overdue · "+fmtD(d) : n === 0 ? a+"today" : a+fmtD(d)); }
 const lastTxt = t => { const h = histDe(t)[0]; if (!h) return "No contact logged"; const n = -diasAte(h.data); return h.tipo+" · "+(n <= 0 ? "today" : n === 1 ? "yesterday" : n+" days ago")+" · "+(h.por ? nomeDe(h.por) : "Coach Portal"); };
-async function setEtapa(t, k, msg){ await write(() => S.db.collection("treinadores").doc(t.id).update({etapa:k, etapaEm:now(), atualizado:now(), atualizadoPor:S.uid||""}), msg || "Stage: "+STAGES[SIDX(k)][1], true);
+async function setEtapa(t, k, msg){ await write(() => S.db.collection("treinadores").doc(t.id).update({etapa:k, etapaEm:now(), atualizado:now(), atualizadoPor:S.uid||"", ...(k !== "lost" ? {fechoMotivo:null, voltarEm:null} : {})}), msg || "Stage: "+STAGES[SIDX(k)][1], true);
   autoLog("stage:"+t.id, "Moved "+t.nome+" to "+STAGES[SIDX(k)][1], "Coach outreach", {treinadorId:t.id, detalhe:"Stage: "+STAGES[SIDX(k)][1]}); }
 function viewPipe(){
   const who = S.pipeWho || "all";
   const pessoas = [...new Set(S.trein.flatMap(t => histDe(t).map(h => h.por)).filter(Boolean))];
   const cs = S.trein.filter(t => who === "all" || histDe(t).some(h => h.por === who));
-  const due = cs.filter(t => { const d = proxFU(t), h = histDe(t)[0]; return d && (diasAte(d) <= 0 || (h && h.tipo === "Portal request")) && !["committed","lost"].includes(etapaDe(t)); });
+  const due = cs.filter(t => { const d = proxFU(t), h = histDe(t)[0]; return d && (diasAte(d) <= 0 || (h && h.tipo === "Portal request")) && !fechado(t); });
   return el("section",{style:"display:grid;gap:14px"},
     el("div",{class:"sechead"}, el("div",{}, el("h2",{},"Pipeline"), el("p",{class:"hint"},"Where each coach is, from first contact to commitment. Log every call, message and email on the coach so everyone sees the history.")),
       S.canWrite ? el("button",{class:"btn primary",type:"button",onclick:()=>openCoach()},"+ New coach") : null),
@@ -1647,6 +1655,23 @@ function viewPipe(){
             el("button",{type:"button",onclick:()=>openContact(t)},"+ Log"),
             el("button",{type:"button","aria-label":"Next stage",disabled:i===STAGES.length-1 || null,onclick:()=>setEtapa(t, STAGES[i+1][0])},"›")) : null))); })));
 }
+// Closing a coach needs a reason; "No fit this year" / "No reply" suggest trying again later.
+function fecharCoach(t){
+  const ms = sel("f-motivo", [{v:"",l:"Choose a reason"}, ...MOTIVOS.map(x => ({v:x,l:x}))], t.fechoMotivo||"");
+  const d = el("input",{id:"f-volta",type:"date",min:hoje(),value:t.voltarEm||""});
+  ms.addEventListener("change", () => { if (!d.value){ const n = {"No fit this year":180,"No reply":60,"Signed players elsewhere":180}[ms.value]; if (n) d.value = addDias(hoje(), n); } });
+  sheet("Close · "+t.nome, el("div",{class:"fields"},
+    field("Why is it closed? *", ms, "full"),
+    el("label",{class:"f"}, "Try again on (optional)", d, el("span",{class:"meta",style:"font-weight:400;text-transform:none;letter-spacing:0"},"On that date the coach comes back as a step to do.")),
+    field("Note", el("textarea",{id:"f-nota",placeholder:"e.g. Roster full for 2027, asked us to write again in March."}, ""), "full")),
+  async () => {
+    const m = val("f-motivo"); if (!m){ toast("Choose why it is closed"); ms.closest(".f") && ms.closest(".f").classList.add("miss"); return; }
+    const nota = val("f-nota"), v = val("f-volta") || null;
+    const e = {id:"h"+Date.now().toString(36), tipo:"Note", data:hoje(), nota:"Closed: "+m+(nota ? ". "+nota : "")+(v ? " · try again "+fmtD(v) : ""), por:S.uid||"", criado:now()};
+    await write(() => S.db.collection("treinadores").doc(t.id).update({etapa:"lost", etapaEm:now(), fechoMotivo:m, voltarEm:v, historico:(Array.isArray(t.historico)?t.historico:[]).concat([e]), atualizado:now(), atualizadoPor:S.uid||""}), "Closed · "+m);
+    autoLog("stage:"+t.id, "Closed "+t.nome+" · "+m, "Coach outreach", {treinadorId:t.id, detalhe:e.nota});
+  });
+}
 function pipeBox(t, abrir){
   const k = etapaDe(t), i = SIDX(k), hs = histDe(t), L = luzCoach(t);
   S.pipeOpen = S.pipeOpen || {};
@@ -1658,7 +1683,7 @@ function pipeBox(t, abrir){
   if (!aberto) return el("section",{class:"box"}, head);
   return el("section",{class:"box"}, head,
     recusadosDe(t).length ? el("div",{class:"chips"}, el("span",{class:"label"},"Declined by the coach"), recusadosDe(t).map(x => el("span",{class:"pill p-bad",title:x.nota||""}, jogName(x.j)+" · "+fmtD(x.d)))) : null,
-    el("div",{class:"steps"}, STAGES.map(([sk,sl],si) => el("button",{class:"step"+(si===i?" on":si<i && k!=="lost"?" past":""),type:"button",disabled:!S.canWrite || null,onclick:()=>setEtapa(t, sk)}, sl))),
+    el("div",{class:"steps"}, STAGES.map(([sk,sl],si) => el("button",{class:"step"+(si===i?" on":si<i && k!=="lost"?" past":""),type:"button",title:STAGE_TIP[sk]||"",disabled:!S.canWrite || null,onclick:()=>sk === "lost" ? fecharCoach(t) : setEtapa(t, sk)}, sl))),
     !hs.length ? el("div",{class:"meta"},"No contact logged yet. Start with the first contact.") :
     el("div",{class:"tl"}, hs.slice(0, S.histAll === t.id ? 999 : 5).map(h => el("div",{class:"tli"},
       el("span",{class:"d"}, fmtD(h.data)),
@@ -1675,7 +1700,7 @@ function openContact(t, h){
   const acaoSel = sel("h-acao", CTYPES.filter(([x]) => x !== "Note").map(([x]) => ({v:x,l:x})), p.proximaAcao || NEXT[tipoSel.value] || "Call");
   let acaoMexida = !!p.proximaAcao;
   acaoSel.addEventListener("change", () => { acaoMexida = true; });
-  const fecha = () => ["committed","lost"].includes(etapaDe(t));
+  const fecha = () => fechado(t);
   const dataIn = el("input",{id:"h-prox",type:"date",required:(!fecha() && !h) || null,min:h ? null : hoje(),value:p.proximo||""});
   const stdHint = el("span",{class:"meta",style:"font-weight:400;text-transform:none;letter-spacing:0"});
   let dataMexida = !!p.proximo;
@@ -1712,11 +1737,11 @@ function openContact(t, h){
     const patch = {historico:l, atualizado:now(), atualizadoPor:S.uid||""};
     const alvo = (CTYPES.find(c => c[0] === e.tipo) || [,""])[1];
     const ne = h ? null : novaEtapa(t, alvo);
-    if (ne){ patch.etapa = ne.etapa; patch.etapaEm = now(); if (ne.ronda) patch.ronda = ne.ronda; }
+    if (ne){ patch.etapa = ne.etapa; patch.etapaEm = now(); if (ne.ronda) patch.ronda = ne.ronda; if (ne.reabre){ patch.fechoMotivo = null; patch.voltarEm = null; } }
     if (!h && e.tipo !== "Note" && portalDe(t).some(r => estadoDe(r) === "new"))
       patch.pedidosPortal = portalDe(t).map(r => estadoDe(r) === "new" ? {...r, estado:"contacted", estadoEm:now(), estadoPor:S.uid||""} : r);
     if (!h && e.tipo === "Player declined") patch.recusados = recusadosDe(t).filter(x => x.j !== e.jogadorId).concat([{j:e.jogadorId, d:e.data, nota:e.nota, ronda:rondaDe(t)}]);
-    await write(() => S.db.collection("treinadores").doc(t.id).update(patch), patch.ronda ? "Logged · new round "+patch.ronda+": Players proposed" : patch.etapa ? "Logged · stage: "+STAGES[SIDX(patch.etapa)][1] : "Contact logged");
+    await write(() => S.db.collection("treinadores").doc(t.id).update(patch), patch.ronda ? "Logged · new round "+patch.ronda+": Players sent" : patch.etapa ? "Logged · stage: "+STAGES[SIDX(patch.etapa)][1] : "Contact logged");
     autoLog("contact:"+e.id, e.tipo+(e.jogadorId ? " ("+jogName(e.jogadorId)+")" : "")+" · "+t.nome, "Coach outreach", {treinadorId:t.id, detalhe:[e.nota, e.proximo ? "Next: "+e.proximaAcao+" "+fmtD(e.proximo) : ""].filter(Boolean).join(" · ")});
   }, h ? async () => { await write(() => S.db.collection("treinadores").doc(t.id).update({historico:(t.historico||[]).filter(x => x.id !== h.id), atualizado:now()}), "Contact deleted"); } : null);
 }
@@ -1790,7 +1815,7 @@ function prazos(){
       const atraso = Math.round((new Date(h.data+"T12:00:00") - new Date(dl+"T12:00:00"))/864e5);
       done.push({t, h, pv, por:h.por, dono:donoDe(pv, t), prazo:dl, std:!!pv.prazoStd, passo:pv.proximaAcao || NEXT[pv.tipo] || "Follow-up", atraso: Math.max(0, atraso)}); });
     const ult = hs[hs.length-1];
-    if (ult && prazoDe(ult) && !["committed","lost"].includes(etapaDe(t))){ const pe = prazoEf(ult, t), n = diasAte(pe);
+    if (ult && prazoDe(ult) && !fechado(t)){ const pe = prazoEf(ult, t), n = diasAte(pe);
       abertos.push({t, h:ult, por:donoDe(ult, t), desde:desdeDe(ult, t), prazo:pe, pedido:ult.tipo === "Portal request", passo:ult.proximaAcao || NEXT[ult.tipo] || "Follow-up", dias:n}); }
   });
   return {done, abertos};
