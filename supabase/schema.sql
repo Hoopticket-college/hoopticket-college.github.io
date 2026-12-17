@@ -44,7 +44,7 @@ language sql stable security definer set search_path = public as $$
 create or replace function public.can_read(col text) returns boolean
 language sql stable set search_path = public as $$
   select public.is_staff() and (
-       col in ('jogadores','treinadores','membros','definicoes','inscricoes')
+       col in ('jogadores','treinadores','membros','definicoes','inscricoes','chat')
     or (col = 'revisoes' and public.is_admin())
     or (col ~ '^tarefas/[^/]+/itens$' and (public.is_admin() or col = 'tarefas/' || auth.uid()::text || '/itens'))
   ) $$;
@@ -55,12 +55,14 @@ language sql stable set search_path = public as $$
     or (col = 'membros' and (doc_id = auth.uid()::text or public.is_admin()))
     or (col in ('definicoes','revisoes') and public.is_admin())
     or (col = 'tarefas/' || auth.uid()::text || '/itens')
+    or (col = 'chat' and doc_id like auth.uid()::text || '\_%')          -- team chat: only your own messages
   ) $$;
 
--- Only admins may delete players and coaches (interns can still edit them).
+-- Only admins may delete players and coaches (interns can still edit them). Chat: your own messages, or any as admin.
 create or replace function public.can_delete(col text, doc_id text) returns boolean
 language sql stable set search_path = public as $$
-  select public.can_write(col, doc_id) and (col not in ('jogadores','treinadores','inscricoes') or public.is_admin()) $$;
+  select (public.can_write(col, doc_id) and (col not in ('jogadores','treinadores','inscricoes') or public.is_admin()))
+      or (col = 'chat' and public.is_admin()) $$;
 
 -- ───────────────────────── Row level security ─────────────────────────
 alter table public.profiles enable row level security;

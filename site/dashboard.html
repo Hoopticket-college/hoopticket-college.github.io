@@ -260,6 +260,33 @@ details.near summary{cursor:pointer;font:600 1rem var(--display);text-transform:
 .ov:not(.fit) .ovgrid.r1>.ovb .ovbody{max-height:680px}
 .ovcol{display:grid;gap:12px;grid-template-rows:minmax(0,1fr) auto;min-height:0}
 .ovb{padding:12px 14px;gap:6px;grid-template-rows:auto minmax(0,1fr);min-height:0}
+/* Team chat: one room for the whole team (admin + interns); coaches never see it. */
+.chat{position:fixed;top:0;right:0;bottom:0;width:min(420px,100vw);z-index:35;background:var(--bg);border-left:1px solid var(--line);box-shadow:-20px 0 40px rgba(5,6,13,.12);display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.chat .chd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:16px 18px 12px;border-bottom:1px solid var(--line)}
+.chat .chd h2{margin:0;font-weight:300;font-size:1.45rem}.chat .chd small{color:var(--muted);display:block;font-size:.8rem}
+.chat .cms{overflow:auto;overscroll-behavior:contain;padding:14px 18px;display:flex;flex-direction:column;gap:12px}
+.chat .cday{align-self:center;font:500 11px "Space Grotesk",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:4px 0}
+.chat .cm{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start}
+.chat .cav{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:.8rem;color:#fff}
+.chat .cwho{font-weight:600;font-size:.9rem}.chat .cwho small{font-weight:400;color:var(--muted);margin-left:6px}
+.chat .ctx{white-space:pre-wrap;word-break:break-word;font-size:.95rem;margin-top:1px}
+.chat .cm.me .ctx{background:var(--accent-soft);padding:7px 10px}
+.chat .cm.at .ctx{box-shadow:inset 3px 0 0 var(--accent);padding-left:9px}
+.chat .chip2{display:inline;border:0;font:inherit;font-weight:600;font-size:.88em;background:var(--info-soft);color:var(--info);padding:1px 6px;border-radius:6px;cursor:pointer}
+.chat .chip2.t{background:var(--ok-soft);color:var(--ok)}.chat .chip2.u{background:none;color:var(--accent);padding:0}
+.chat .cdel{border:0;background:none;color:var(--muted);cursor:pointer;font-size:.8rem;padding:0 4px;opacity:0}.chat .cm:hover .cdel,.chat .cdel:focus{opacity:1}
+.chat .cseen{font-size:.75rem;color:var(--muted);margin-top:3px}
+.chat .cin{border-top:1px solid var(--line);padding:10px 18px 14px;display:grid;gap:6px;position:relative}
+.chat .cin form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
+.chat textarea{font:inherit;font-size:16px;min-height:46px;max-height:160px;resize:none;padding:11px 12px;border:1px solid var(--line);background:var(--panel);color:var(--fg)}
+.chat textarea:focus{outline:none;border-color:var(--accent)}
+.chat .chint{font-size:.75rem;color:var(--muted)}
+.chat .cpop{position:absolute;left:18px;right:18px;bottom:100%;background:var(--bg);border:1px solid var(--line);box-shadow:0 10px 30px rgba(5,6,13,.15);max-height:240px;overflow:auto}
+.chat .cpop button{display:flex;justify-content:space-between;width:100%;border:0;background:none;color:inherit;font:inherit;text-align:left;padding:8px 12px;cursor:pointer}
+.chat .cpop button[aria-selected=true],.chat .cpop button:hover{background:var(--accent-soft)}.chat .cpop small{color:var(--muted)}
+.chat .cempty{color:var(--muted);text-align:center;margin:auto 0;padding:24px}
+#chatBtn .bdg.at{background:var(--accent)}
+@media (max-width:600px){.chat{width:100vw}}
 .bell{position:relative;display:inline-grid;place-items:center;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer}.bell svg{width:20px;height:20px}.bell .bdg{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--bad);color:#fff;font:700 .72rem/20px Archivo,sans-serif;text-align:center}
 .ndot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--bad);margin-right:6px;vertical-align:middle;flex:none}
 #portalBox.flash{animation:pbflash 1.8s ease}@keyframes pbflash{0%,45%{box-shadow:0 0 0 3px var(--bad)}100%{box-shadow:none}}
@@ -338,7 +365,7 @@ label.f output{min-height:46px;display:flex;align-items:center;padding:8px 12px;
   <header class="top">
     <div class="brand"><h1 style="margin:0"><img class="logo" alt="Hoopticket College" src="logo-dark.png"></h1>
       <span class="sub">Recruiting<br>Dashboard</span></div>
-    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><button class="bell" id="bell" type="button" hidden aria-label="New portal requests" title="New portal requests"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="bdg" id="bellN"></span></button><div class="status" id="status">Connecting…</div><span id="asLbl" class="status"></span><a class="btn sm" id="coachView" href="portal.html?view=g:M" target="_blank" rel="noopener" hidden title="See the Coach Portal as a coach sees it (read-only)">Coach view</a><a class="btn sm" id="signout" href="signin.html" hidden>Sign out</a></div>
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><button class="bell" id="chatBtn" type="button" aria-label="Team chat" title="Team chat" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-5A8 8 0 1 1 21 12z"/></svg><span class="bdg" id="chatN" hidden></span></button><button class="bell" id="bell" type="button" hidden aria-label="New portal requests" title="New portal requests"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="bdg" id="bellN"></span></button><div class="status" id="status">Connecting…</div><span id="asLbl" class="status"></span><a class="btn sm" id="coachView" href="portal.html?view=g:M" target="_blank" rel="noopener" hidden title="See the Coach Portal as a coach sees it (read-only)">Coach view</a><a class="btn sm" id="signout" href="signin.html" hidden>Sign out</a></div>
   </header>
   <nav class="tabs" role="tablist" aria-label="Sections">
     <button role="tab" data-view="geral" aria-selected="true">Overview</button>
@@ -348,6 +375,7 @@ label.f output{min-height:46px;display:flex;align-items:center;padding:8px 12px;
   </nav>
   <main id="view"></main>
 </div>
+<aside id="chat" class="chat" aria-label="Team chat" hidden></aside>
 <div id="modal"></div><div id="toastSlot"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="config.js"></script>
@@ -2006,8 +2034,144 @@ render();
   if (S.isOwner){
     db.collection("revisoes").onSnapshot(s => { S.revMap = Object.fromEntries(s.docs.map(d => [d.id, d.data()])); mergeTar(); renderSoft(); }, () => {});
   }
+  chatInit(db);
   done("tarefas");
 })();
+
+// ───────── Team chat: one room for admin + interns (collection "chat"; doc id = author uid + "_" + time). ─────────
+// Text keeps links as tokens: [[j:playerId]] [[t:coachId]] [[u:uid]] → chips that open the player / coach, or a mention.
+// Read state: membros/<uid>.chatLido (ISO of the last message seen) → unread badge and "Seen by".
+var CH = { msgs: [], open: false, db: null, pend: new Map(), pop: null, sel: 0, draft: "" };
+const CH_COL = ["#5070f0","#0f9d6b","#c2413b","#b7791f","#7c4dcc","#0b7fa5","#05060d"];
+const chColor = id => CH_COL[[...String(id)].reduce((a,c) => a + c.charCodeAt(0), 0) % CH_COL.length];
+const chName = id => id === S.uid ? "You" : nomeDe(id);
+const chLido = () => ((S.membros[S.uid] || {}).chatLido) || "";
+function chatInit(db){
+  CH.db = db;
+  const btn = $("#chatBtn"); if (btn) btn.onclick = () => chatToggle();
+  db.collection("chat").onSnapshot(s => {
+    CH.msgs = s.docs.map(d => ({...d.data(), id:d.id, autor:d.id.split("_")[0]})).filter(m => m.em && typeof m.texto === "string").sort((a,b) => a.em.localeCompare(b.em));
+    chatBadge(); if (CH.open){ chatDraw(); chatRead(); }
+  }, () => {});
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && CH.open && !CH.pop) chatToggle(false); });
+}
+function chatUnread(){ const l = chLido(); return CH.msgs.filter(m => m.autor !== S.uid && m.em > l); }
+function chatBadge(){
+  const b = $("#chatN"); if (!b) return;
+  const u = chatUnread(), at = u.some(m => m.texto.includes("[[u:"+S.uid+"]]"));
+  b.hidden = !u.length; b.textContent = at ? "@" : (u.length > 99 ? "99+" : u.length); b.classList.toggle("at", at);
+  $("#chatBtn").title = u.length ? u.length+" unread in Team chat" : "Team chat";
+}
+function chatRead(){
+  const last = CH.msgs.length ? CH.msgs[CH.msgs.length-1].em : ""; if (!last || last <= chLido()) return;
+  S.membros[S.uid] = {...(S.membros[S.uid]||{}), chatLido:last}; chatBadge();
+  CH.db.doc("membros/"+S.uid).update({chatLido:last}).catch(() => {});
+}
+function chatToggle(on){
+  CH.open = on == null ? !CH.open : on;
+  const p = $("#chat"); p.hidden = !CH.open; $("#chatBtn").setAttribute("aria-expanded", String(CH.open));
+  if (CH.open){ chatDraw(true); chatRead(); setTimeout(() => { const t = p.querySelector("textarea"); if (t) t.focus(); }, 30); }
+}
+function chatDay(iso){ const d = new Date(iso), t = new Date(), y = new Date(Date.now()-864e5), k = x => x.toDateString();
+  return k(d) === k(t) ? "Today" : k(d) === k(y) ? "Yesterday" : d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"}); }
+function chatText(txt){
+  const out = []; let i = 0; const re = /\[\[(j|t|u):([^\]\s]+)\]\]/g; let m;
+  while ((m = re.exec(txt))){
+    if (m.index > i) out.push(txt.slice(i, m.index));
+    const [, k, id] = m;
+    if (k === "j"){ const j = S.jog.find(x => x.id === id);
+      out.push(el("button",{class:"chip2",type:"button",title:j ? "Open player" : "Removed player",onclick:()=>{ if (j){ if (innerWidth < 900) chatToggle(false); openPlayer(j); } }}, "🏀 "+(j ? j.nome : "Removed player"))); }
+    else if (k === "t"){ const t = S.trein.find(x => x.id === id);
+      out.push(el("button",{class:"chip2 t",type:"button",title:t ? "Open coach" : "Removed coach",onclick:()=>{ if (t){ if (innerWidth < 900) chatToggle(false); abrirCoach(id); } }}, "🏫 "+(t ? t.nome+(t.universidade ? " · "+t.universidade : "") : "Removed coach"))); }
+    else out.push(el("span",{class:"chip2 u"}, "@"+chName(id).replace(/^You$/, nomeDe(id))));
+    i = re.lastIndex;
+  }
+  if (i < txt.length) out.push(txt.slice(i));
+  return out;
+}
+function chatDraw(scroll){
+  const p = $("#chat"); if (!p || !CH.open) return;
+  const old = p.querySelector(".cms"), atBottom = !old || old.scrollHeight - old.scrollTop - old.clientHeight < 60;
+  const ta = p.querySelector("textarea"); if (ta) CH.draft = ta.value;
+  const hadFocus = ta && document.activeElement === ta, caret = ta ? ta.selectionStart : 0;
+  const list = CH.msgs.slice(-300), mine = [...list].reverse().find(m => m.autor === S.uid);
+  const others = Object.entries(S.membros).filter(([id, m]) => id !== S.uid && m && m.papel !== "coach");
+  const box = el("div",{class:"cms",role:"log","aria-live":"polite"});
+  if (!list.length) box.append(el("p",{class:"cempty"},"No messages yet. Say hello to the team, or type # to share a player or coach."));
+  let day = "";
+  list.forEach(m => {
+    const d = chatDay(m.em); if (d !== day){ day = d; box.append(el("div",{class:"cday"}, d)); }
+    const me = m.autor === S.uid, at = !me && m.texto.includes("[[u:"+S.uid+"]]");
+    const seen = me && mine && m.id === mine.id ? others.filter(([, x]) => (x.chatLido||"") >= m.em).map(([id]) => nomeDe(id)) : null;
+    box.append(el("div",{class:"cm"+(me?" me":"")+(at?" at":"")},
+      el("span",{class:"cav",style:"background:"+chColor(m.autor),"aria-hidden":"true"}, (nomeDe(m.autor)||"?").slice(0,1).toUpperCase()),
+      el("div",{},
+        el("div",{class:"cwho"}, chName(m.autor), el("small",{}, new Date(m.em).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})),
+          me || S.isOwner ? el("button",{class:"cdel",type:"button","aria-label":"Delete message",title:"Delete message",onclick:()=>chatDel(m)},"✕") : null),
+        el("div",{class:"ctx"}, ...chatText(m.texto)),
+        seen && seen.length ? el("div",{class:"cseen"}, "Seen by "+seen.join(", ")) : null)));
+  });
+  const t2 = el("textarea",{rows:1,placeholder:"Message the team… # for a player or coach, @ for a person","aria-label":"Message",
+    oninput:e=>{ chatGrow(e.target); chatSuggest(e.target); }, onkeydown:e=>chatKey(e), onblur:()=>setTimeout(() => chatPop(null), 150)});
+  t2.value = CH.draft;
+  const form = el("form",{onsubmit:e=>{ e.preventDefault(); chatSend(t2); }}, t2, el("button",{class:"btn primary",type:"submit"},"Send"));
+  p.replaceChildren(
+    el("div",{class:"chd"}, el("div",{}, el("h2",{},"Team chat"), el("small",{},"Only the Hoopticket team sees this.")),
+      el("button",{class:"btn sm",type:"button","aria-label":"Close Team chat",onclick:()=>chatToggle(false)},"✕")),
+    box, el("div",{class:"cin"}, form, el("div",{class:"chint"},"Enter to send · Shift+Enter for a new line")));
+  chatGrow(t2);
+  if (hadFocus){ t2.focus(); t2.setSelectionRange(caret, caret); }
+  if (scroll || atBottom) box.scrollTop = box.scrollHeight; else if (old) box.scrollTop = old.scrollTop;
+}
+function chatGrow(t){ t.style.height = "auto"; t.style.height = Math.min(160, t.scrollHeight+2)+"px"; }
+// Suggestions after # (players, coaches) or @ (team members).
+function chatSuggest(t){
+  const before = t.value.slice(0, t.selectionStart), m = before.match(/(^|\s)([#@])([^\s#@]{0,30}(?: [^\s#@]{1,30})?)$/);
+  if (!m) return chatPop(null);
+  const q = m[3].toLowerCase(), sym = m[2];
+  const norm = x => String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  let it = sym === "#"
+    ? [...S.jog.map(j => ({k:"j", id:j.id, label:j.nome, sub:"Player"})), ...S.trein.map(c => ({k:"t", id:c.id, label:c.nome+(c.universidade ? " · "+c.universidade : ""), sub:"Coach"}))]
+    : Object.entries(S.membros).filter(([id, x]) => id !== S.uid && x && x.papel !== "coach").map(([id]) => ({k:"u", id, label:nomeDe(id), sub:"Team"}));
+  it = it.filter(x => x.label && norm(x.label).includes(norm(q))).slice(0, 8);
+  if (!it.length) return chatPop(null);
+  chatPop({t, items:it, start:before.length - m[2].length - m[3].length, end:before.length});
+}
+function chatPop(st){
+  const old = document.querySelector("#chat .cpop"); if (old) old.remove();
+  CH.pop = st; if (!st) return; CH.sel = Math.min(CH.sel, st.items.length-1);
+  const pop = el("div",{class:"cpop",role:"listbox"}, st.items.map((x,i) => el("button",{type:"button",role:"option","aria-selected":String(i===CH.sel),
+    onmousedown:e=>{ e.preventDefault(); chatPick(i); }}, el("span",{}, (x.k==="j"?"🏀 ":x.k==="t"?"🏫 ":"@")+x.label), el("small",{}, x.sub))));
+  document.querySelector("#chat .cin").prepend(pop);
+}
+function chatPick(i){
+  const st = CH.pop; if (!st) return; const x = st.items[i], t = st.t;
+  const label = (x.k === "u" ? "@" : "#")+x.label;
+  CH.pend.set(label, "[["+x.k+":"+x.id+"]]");
+  t.value = t.value.slice(0, st.start)+label+" "+t.value.slice(st.end);
+  const c = st.start+label.length+1; t.setSelectionRange(c, c); CH.sel = 0; chatPop(null); t.focus();
+}
+function chatKey(e){
+  if (CH.pop){
+    if (e.key === "ArrowDown" || e.key === "ArrowUp"){ e.preventDefault(); CH.sel = (CH.sel + (e.key === "ArrowDown" ? 1 : -1) + CH.pop.items.length) % CH.pop.items.length; chatPop(CH.pop); return; }
+    if (e.key === "Enter" || e.key === "Tab"){ e.preventDefault(); chatPick(CH.sel); return; }
+    if (e.key === "Escape"){ e.preventDefault(); chatPop(null); return; }
+  }
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing){ e.preventDefault(); chatSend(e.target); }
+}
+async function chatSend(t){
+  let txt = t.value.trim(); if (!txt) return;
+  if (txt.length > 4000){ toast("That message is too long (4000 characters at most)."); return; }
+  [...CH.pend.entries()].sort((a,b) => b[0].length - a[0].length).forEach(([label, tok]) => { txt = txt.split(label).join(tok); });
+  const em = new Date().toISOString(), id = S.uid+"_"+Date.now().toString(36);
+  t.value = ""; CH.draft = ""; CH.pend.clear(); chatGrow(t);
+  try { await CH.db.doc("chat/"+id).set({autor:S.uid, texto:txt, em}); }
+  catch(err){ t.value = txt; CH.draft = txt; toast("Not sent. Check your connection and try again."); }
+}
+async function chatDel(m){
+  if (!confirm("Delete this message for everyone?")) return;
+  try { await CH.db.doc("chat/"+m.id).delete(); } catch(err){ toast(err.message || "Could not delete."); }
+}
 }
 </script>
 </body></html>
