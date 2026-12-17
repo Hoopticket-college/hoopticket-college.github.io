@@ -329,6 +329,7 @@ label.f output{min-height:46px;display:flex;align-items:center;padding:8px 12px;
  .bar{grid-template-columns:90px 1fr 28px}
 }
 @media (prefers-reduced-motion:reduce){.cd-card{transition:none}.cd-card:hover{transform:none}}
+.f.miss input,.f.miss select,.f.miss textarea,.miss.grp{outline:2px solid #d24b4b;outline-offset:1px}.f.miss>span,.f.miss{color:#b33a3a}
 @keyframes nudge{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}.sheet.nudge{animation:nudge .25s}
 </style>
 <link rel="stylesheet" href="theme.css"></head><body>
@@ -550,11 +551,11 @@ function viewOverview(){
   const head = el("div",{class:"ovtop"}, el("div",{}, el("h2",{},"Hi, "+meuNome()), el("p",{class:"hint"}, new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"}))), qa);
   if (!mgr){
     const P = prazos(), meus = P.done.filter(x => x.por === S.uid), ok = meus.filter(x => x.atraso === 0).length;
-    const pct = meus.length ? Math.round(ok/meus.length*100) : null, atr = P.abertos.filter(x => x.por === S.uid && x.dias < 0).length;
+    const pct = meus.length >= 5 ? Math.round(ok/meus.length*100) : null, atr = P.abertos.filter(x => x.por === S.uid && x.dias < 0).length;
     const semana_ = S.tar.filter(t => t.autor === S.uid && semana(t.criado)).length;
     return el("div",{class:"ov"}, head,
       el("div",{class:"board"}, st(hojeL.length,"Due today / late", hojeL.length ? "var(--bad)" : ""), st(semana_,"My actions this week"),
-        st(pct==null ? "—" : pct+"%","My deadlines met", pct==null ? "" : pct>=80 ? "var(--ok)" : pct>=50 ? "var(--warn)" : "var(--bad)"), st(atr,"Mine overdue", atr ? "var(--bad)" : "")),
+        st(pct==null ? (meus.length ? meus.length+" of 5" : "—") : pct+"%", pct==null ? "My deadlines met (shown from 5)" : "My deadlines met", pct==null ? "" : pct>=80 ? "var(--ok)" : pct>=50 ? "var(--warn)" : "var(--bad)"), st(atr,"Mine overdue", atr ? "var(--bad)" : "")),
       el("div",{class:"ovgrid c3"}, bTodo, el("div",{class:"ovcol",style:"grid-template-rows:minmax(0,1fr) minmax(0,1fr) auto"}, portalOv(S.trein.filter(t => !donoCoach(t) || donoCoach(t) === S.uid)), signupsOv(), bDead), el("div",{class:"ovcol",style:"grid-template-rows:minmax(0,1.3fr) minmax(0,1fr)"}, bGaps, recursosOv())));
   }
   // admin
@@ -836,8 +837,8 @@ function quickCoach(){
     field("Next step", acaoSel), el("label",{class:"f"},"Next step date", dIn, hint));
   const seg = el("div",{class:"seg"}, [["no","Not yet"],["yes","Yes, today"]].map(([v,l]) => el("button",{type:"button","aria-pressed":String(v==="no"),onclick:e=>{ contactado = v === "yes"; seg.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b === e.currentTarget))); cBox.hidden = !contactado; if (contactado) sug(); }}, l)));
   sheet("New coach", el("div",{class:"fields"},
-    field("Coach name", el("input",{id:"q-nome",required:true,autocomplete:"off",placeholder:"e.g. John Smith"}), "full"),
-    field("College", el("input",{id:"q-uni",required:true,autocomplete:"off",placeholder:"e.g. Westfield College"}), "full"),
+    field("Coach name *", el("input",{id:"q-nome",required:true,autocomplete:"off",placeholder:"e.g. John Smith"}), "full"),
+    field("College *", el("input",{id:"q-uni",required:true,autocomplete:"off",placeholder:"e.g. Westfield College"}), "full"),
     field("Division", sel("q-div",[{v:"",l:"—"},...DIVS.map(x => ({v:x,l:x}))],"")),
     field("Team", sel("q-gen",[{v:"M",l:"Men's"},{v:"F",l:"Women's"}],"M")),
     field("Role", sel("q-cargo", cargoOpts(""), "")),
@@ -851,7 +852,8 @@ function quickCoach(){
     el("div",{class:"full"}, seg), cBox,
     field("Additional comments", el("textarea",{id:"q-notas",placeholder:"Anything else about this coach or program (staff only)"}), "full")),
   async () => {
-    const nome = val("q-nome"), uni = val("q-uni"); if (!nome || !uni){ toast("Add the coach name and college"); return; }
+    const nome = val("q-nome"), uni = val("q-uni");
+    if (!required([["q-nome","name"],["q-uni","college"],["q-mail","email or phone", !!(val("q-mail") || val("q-tel"))]])) return;
     if (document.getElementById("q-portal").checked && !val("q-mail")){ toast("Add the coach's email to give portal access"); return; }
     if (contactado && !dIn.value){ toast("Set the next step date"); return; }
     const ano = val("q-ano");
@@ -881,11 +883,11 @@ function quickPlayer(){
   const N = (id, ph) => el("input",{id, type:"text", inputmode:"decimal", placeholder:ph||"", autocomplete:"off"});
   sheet("New player", el("div",{class:"fields"},
     el("datalist",{id:"dl-qnac"}, NACS.map(n => el("option",{value:n}))),
-    field("Player name", el("input",{id:"qp-nome",required:true,autocomplete:"off",oninput:()=>drawF()}), "full"),
+    field("Player name *", el("input",{id:"qp-nome",required:true,autocomplete:"off",oninput:()=>drawF()}), "full"),
     el("div",{class:"full"}, fprev),
     el("div",{class:"sec"},"Position"), el("div",{class:"full"}, posB),
-    field("Nationality", el("input",{id:"qp-nac",list:"dl-qnac",autocomplete:"off"})),
-    field("Date of birth", el("input",{id:"qp-nasc",type:"date"})),
+    field("Nationality *", el("input",{id:"qp-nac",list:"dl-qnac",autocomplete:"off"})),
+    field("Date of birth *", el("input",{id:"qp-nasc",type:"date"})),
     field("Height (ft\u2019in)", el("input",{id:"qp-alt",type:"text",autocomplete:"off",placeholder:"e.g. 6'5\""})),
     field("Gender", sel("qp-gen",[{v:"M",l:"Male"},{v:"F",l:"Female"}],"M")),
     field("Current team", el("input",{id:"qp-clube",autocomplete:"off"})),
@@ -897,7 +899,8 @@ function quickPlayer(){
     field("Season highlights", el("input",{id:"qp-video",type:"url",placeholder:"https://youtu.be/…"}), "full"),
     el("p",{class:"hint full",style:"margin:0"},"English level and the rest go in the full profile. Open the player any time to add them.")),
   async () => {
-    const nome = val("qp-nome"); if (!nome){ toast("Add the player name"); return; }
+    const nome = val("qp-nome");
+    if (!required([["qp-nome","name"],["qp-nac","nationality"],["qp-nasc","date of birth"]])) return;
     if (!posV){ toast("Choose the position"); return; }
     const v1 = val("qp-video");
     if (Number.isNaN(ftParse(val("qp-alt")))){ toast("Write the height like 6'5\" (feet and inches)"); return; }
@@ -995,7 +998,12 @@ const nEnv = j => S.trein.filter(t => enviadosDe(t).some(e => e.j === j.id)).len
 function viewJog(){
   const q = norm(S.q);
   const pool = S.pool || "all";
-  const list = S.jog.filter(j => (!q || norm([j.nome,j.posicao,j.nacionalidade,j.clube,j.liga,j.anoEntrada].join(" ")).includes(q)) && (pool === "all" || (pool === "us") === isUS(j))).sort(byName);
+  const fpos = S.fpos || "all", fano = S.fano || "all";
+  const list = S.jog.filter(j => (!q || norm([j.nome,j.posicao,j.nacionalidade,j.clube,j.liga,j.anoEntrada].join(" ")).includes(q)) && (pool === "all" || (pool === "us") === isUS(j))
+    && (fpos === "all" || j.posicao === fpos || j.posicao2 === fpos) && (fano === "all" || String(j.anoEntrada||"") === fano)).sort(byName);
+  const anos = [...new Set(S.jog.map(j => String(j.anoEntrada||"")).filter(Boolean))].sort();
+  const chipRow = (label, cur, opts, set) => el("div",{class:"chips",role:"group","aria-label":label}, el("span",{class:"meta",style:"font-weight:600"},label),
+    opts.map(([v,l]) => el("button",{class:"chip",type:"button","aria-pressed":String(cur===v),onclick:()=>{ set(v); render(); }}, l)));
   const body = !S.jog.length ? emptyBox("No players yet. Add your first one to start answering coach requests.","Add player",()=>openPlayer()) :
     !list.length ? el("div",{class:"empty"},"No players match your search.") :
     S.modo === "cartoes" ? el("div",{}, [...POS.map(p => [p, POS_L[p], list.filter(j => j.posicao === p)]), ["","No position",list.filter(j => !POS.includes(j.posicao))]].filter(g => g[2].length).map(([p,l,js]) =>
@@ -1016,6 +1024,10 @@ function viewJog(){
       [["cartoes","Cards"],["lista","List"]].map(([v,l]) => el("button",{class:"chip",type:"button","aria-pressed":String(S.modo===v),onclick:()=>{ S.modo = v; try{localStorage.setItem("hcModo",v);}catch(e){} render(); }}, l))),
     el("div",{class:"chips",role:"group","aria-label":"Player pool"}, el("span",{class:"meta",style:"font-weight:600"},"Player pool"),
       [["all","All"],["us","American"],["eu","European / international"]].map(([v,l]) => el("button",{class:"chip",type:"button","aria-pressed":String(pool===v),onclick:()=>{ S.pool = v; render(); }}, l, el("span",{class:"c"}, S.jog.filter(j => v === "all" || (v === "us") === isUS(j)).length)))),
+    chipRow("Position", fpos, [["all","All"], ...POS.map(p => [p,p])], v => { S.fpos = v; }),
+    anos.length ? chipRow("College start", fano, [["all","All"], ...anos.map(a => [a, "Fall "+a])], v => { S.fano = v; }) : null,
+    el("div",{class:"chips meta",style:"gap:14px"}, el("span",{style:"font-weight:600"},"Dot = eligibility:"),
+      ["g","a","r"].map(c => el("span",{style:"display:inline-flex;align-items:center;gap:6px"}, el("span",{class:"lz "+c}), LZ_T[c]))),
     body);
 }
 
@@ -1071,7 +1083,7 @@ function viewTrein(){
   const ult = x => { const h = histDe(x)[0]; return h ? fmtD(h.data) : "—"; };
   const dono = x => S.isMgr && S.canWrite ? el("select",{class:"inp ct-own","aria-label":"Owner of "+x.nome,onclick:e=>e.stopPropagation(),onkeydown:e=>e.stopPropagation(),onchange:e=>setDono(x, e.target.value)},
       [{v:"",l:"No owner"}, ...donoOpts().slice(1)].map(o => el("option",{value:o.v,selected:o.v===donoCoach(x) || null}, o.l)))
-    : el("span",{class:donoCoach(x) ? "" : "meta"}, donoCoach(x) ? (donoCoach(x) === S.uid ? "You" : nomeDe(donoCoach(x))) : "No owner");
+    : el("span",{class:donoCoach(x) ? "" : "meta"}, donoCoach(x) ? nomeDe(donoCoach(x)) : "No owner");
   const tabela = el("div",{class:"ct-tbl",id:"ctTbl",onscroll:e=>{ S.ctTblScroll = e.target.scrollTop; }}, el("table",{},
     el("thead",{}, el("tr",{}, th("nome","Coach"), th("escola","School","ct-sc"), th("etapa","Stage"), th("dono","Owner"), th("ult","Last contact","ct-x"), th("prox","Next step","ct-x"), el("th",{class:"ct-x"},"Phone"))),
     el("tbody",{id:"ctTb"}, page.map(x => { const L = luzCoach(x);
@@ -1328,6 +1340,12 @@ function sheet(title, body, save, del){
       el("div",{class:"r"}, el("button",{class:"btn",type:"button",onclick:cancelModal},"Cancel"), S.canWrite ? el("button",{class:"btn primary",type:"submit"},"Save") : null))));
 }
 const strip = o => { const {id, ...r} = o; return r; };
+// Minimum info before a player or coach can be saved; the rest stays in "Complete player info" until filled.
+function required(list){ document.querySelectorAll("#modal .miss").forEach(x => x.classList.remove("miss"));
+  const miss = list.filter(([id, , ok]) => ok === undefined ? !val(id) : !ok);
+  miss.forEach(([id]) => { const e = document.getElementById(id); const f = e && (e.closest("label.f") || e.closest(".f") || e); if (f) f.classList.add("miss"); });
+  if (miss.length){ toast("Fill in: " + miss.map(m => m[1]).join(", ")); const e = document.getElementById(miss[0][0]); if (e && e.focus) e.focus(); return false; }
+  return true; }
 function openPlayer(j){
   if (!j) return quickPlayer();
   const p = j || {}; const ph = {u:p.foto || "", orig:p.fotoOriginal || "", crop:p.fotoCrop || null};
@@ -1356,14 +1374,14 @@ function openPlayer(j){
     field("Eligible", sel("p-eleg",[{v:"",l:"Not checked"},{v:"yes",l:"Yes"},{v:"no",l:"No"}],p.elegivel||"")),
     field("Needs financial help", sel("p-fin",[{v:"",l:"—"},{v:"yes",l:"Yes"},{v:"no",l:"No"}],p.ajudaFin||"")),
     sec("Player"),
-    field("Name", T("p-nome", p.nome, {required:true}), "full"),
+    field("Name *", T("p-nome", p.nome, {required:true}), "full"),
     el("div",{class:"full"}, fprev),
-    field("Position", sel("p-pos",[{v:"",l:"—"},...POS.map(x => ({v:x,l:x+" · "+POS_EN[x]}))],p.posicao||"")),
+    field("Position *", sel("p-pos",[{v:"",l:"—"},...POS.map(x => ({v:x,l:x+" · "+POS_EN[x]}))],p.posicao||"")),
     field("Second position", sel("p-pos2",[{v:"",l:"—"},...POS.map(x => ({v:x,l:x+" · "+POS_EN[x]}))],p.posicao2||"")),
     field("Gender", sel("p-gen",[{v:"M",l:"Male"},{v:"F",l:"Female"}],p.genero||"M")),
-    field("Nationality", T("p-nac", p.nacionalidade, {list:"dl-pnac"})),
+    field("Nationality *", T("p-nac", p.nacionalidade, {list:"dl-pnac"})),
     field("Passport(s)", T("p-pass", p.passaporte, {list:"dl-pnac",placeholder:"e.g. Portugal (EU), Angola"})),
-    field("Date of birth", T("p-nasc", p.nascimento, {type:"date"})),
+    field("Date of birth *", T("p-nasc", p.nascimento, {type:"date"})),
     field("Age", el("output",{id:"p-idade",class:"inp-ro","aria-live":"polite"}, idade(p.nascimento) != null ? idade(p.nascimento)+" years" : "Add the date of birth")),
     field("Height (ft\u2019in)", T("p-alt", ftIn(p.altura), {placeholder:"e.g. 6'3\""})),
     field("Wingspan (ft\u2019in)", T("p-env", ftIn(p.envergadura), {placeholder:"e.g. 6'7\""})),
@@ -1401,7 +1419,7 @@ function openPlayer(j){
   sheet(j ? (p.nome||"Player")+" — profile" : "New player", body,
   async () => {
     const d = {...collect(), atualizado:now(), criado:p.criado||now()};
-    if (!d.nome) return;
+    if (!required([["p-nome","name"],["p-pos","position"],["p-nac","nationality"],["p-nasc","date of birth"]])) return;
     if (["p-alt","p-env"].some(id => Number.isNaN(ftParse(val(id))))){ toast("Write heights like 6'3\" (feet and inches)"); return; }
     if ((d.redes||[]).some(u => !/^https:\/\/[^\s]+$/i.test(u))){ toast("Social links must start with https://"); return; }
     if ([...hlOf(d), ...fgOf(d)].some(u => !isYT(u))){ toast("Video links must be YouTube links (youtube.com or youtu.be)"); return; }
@@ -1417,8 +1435,8 @@ function openCoach(t){
   if (!t) return quickCoach();
   const p = t || {};
   sheet(t ? "Edit coach" : "New coach", el("div",{class:"fields"},
-    field("Name", el("input",{id:"c-nome",required:true,value:p.nome||"",autocomplete:"off"}), "full"),
-    field("College / team", el("input",{id:"c-uni",value:p.universidade||""}), "full"),
+    field("Name *", el("input",{id:"c-nome",required:true,value:p.nome||"",autocomplete:"off"}), "full"),
+    field("College / team *", el("input",{id:"c-uni",value:p.universidade||""}), "full"),
     field("Division", sel("c-div",[{v:"",l:"—"},...DIVS.map(x => ({v:x,l:x}))],p.divisao||"")),
     field("Team", sel("c-gen",[{v:"M",l:"Men's"},{v:"F",l:"Women's"}],p.genero||"M")),
     field("Role", sel("c-cargo", cargoOpts(p.cargo||""), p.cargo||"")),
@@ -1440,7 +1458,7 @@ function openCoach(t){
     const d = {nome:val("c-nome"), universidade:val("c-uni"), divisao:val("c-div"), genero:val("c-gen"), cargo:val("c-cargo"), cidade:val("c-cid"),
       email:val("c-mail"), telefone:val("c-tel"), notas:val("c-notas"),
       bolsas:val("c-bolsas"), vagas:numVal("c-vagas"), vagasInt:numVal("c-vagasint"), gpaMin:numVal("c-gpamin"), custo:numVal("c-custo"), prazoCand:val("c-prazo"), atualizado:now(), ...portalFields("c", p)};
-    if (!d.nome) return;
+    if (!required([["c-nome","name"],["c-uni","college"],["c-mail","email or phone", !!(d.email || d.telefone)]])) return;
     if (d.portalAutorizado && !d.email){ toast("Add the coach's email to give portal access"); return; }
     if (S.isMgr){ const o = val("c-dono"); if (o !== (p.responsavel || "")){ d.responsavel = o; d.responsavelEm = now(); d.responsavelPor = S.uid || ""; } }
     const ref = p.id ? S.db.collection("treinadores").doc(p.id) : S.db.collection("treinadores").doc();
@@ -1678,7 +1696,9 @@ S.slots = [{label:"Intern 1",uid:""},{label:"Intern 2",uid:""}]; S.membros = {};
 S.preview = false;
 const mgrSync = () => { S.isMgr = !AS_INTERN && (!!S.isOwner || (!!S.uid && S.gestores.includes(S.uid))); };
 const slotDe = id => id ? S.slots.find(x => x.uid === id) : null;
-const nomeDe = id => { if (!id) return "Someone"; const sl = slotDe(id); if (sl) return sl.label; return id === S.uid ? (S.names[id] || "You") : (S.names[id] || "Someone"); };
+// People are shown by their first name everywhere (the "Intern 1/2" slot only when no name is known).
+const nomeDe = id => { if (!id) return "Someone"; const nm = (S.names[id] || (S.membros[id] || {}).nome || "").trim().split(/\s+/)[0];
+  if (nm) return nm; const sl = slotDe(id); if (sl) return sl.label; return id === S.uid ? "You" : "Someone"; };
 let slotBusy = false;
 async function autoSlots(){
   if (!S.isOwner || !S.db || slotBusy) return;

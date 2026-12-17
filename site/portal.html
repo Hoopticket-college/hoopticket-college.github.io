@@ -29,7 +29,8 @@ header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-betw
 .fsel{display:grid;gap:4px;min-width:0}.fsel .lbl{margin:0}
 .fsel select{min-height:40px;width:100%;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:#fff;color:var(--fg);font:inherit;font-size:14px}
 .fsel.on select{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset;color:var(--accent);font-weight:600}
-@media (max-width:560px){.fgrid{grid-template-columns:1fr 1fr}.fbar .btn{width:100%}}
+.ftog{display:none}
+@media (max-width:560px){.fgrid{grid-template-columns:1fr 1fr}.fbar .btn{width:100%}.ftog{display:flex;width:100%;justify-content:center;align-items:center;gap:6px;min-height:46px;padding:0 16px}.fbar:not(.open){display:none}}
 .lay{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start}
 aside{flex:1 1 280px;max-width:100%;display:grid;gap:14px}
 @media (max-width:860px){aside{order:2}}
@@ -134,7 +135,7 @@ h1{margin:6px 0 0;font:700 34px/1 Oswald,sans-serif;letter-spacing:.02em;text-tr
           <button class="get" id="getPdf" type="button" disabled><span style="display:block;font-size:17px">Send me the info &amp; call me</span></button>
           <p style="margin:0;font-size:13px;color:var(--muted)">We email you one PDF profile per player. A Hoopticket agent calls you within 1–2 business days to talk about them.</p></section>
           <div class="count" role="status" aria-live="polite"><b id="cnt">–</b><span id="cntt"></span></div></div></div>
-        <section class="fbar" aria-label="What do you need?"><div id="filters" class="fgrid"></div><button class="btn" id="reset" type="button">Clear</button></section>
+        <button class="btn ftog" id="ftog" type="button" aria-expanded="false" aria-controls="fbar">Filters <span id="fcount"></span></button><section class="fbar" id="fbar" aria-label="What do you need?"><div id="filters" class="fgrid"></div><button class="btn" id="reset" type="button">Clear</button></section>
         <div id="grid" class="grid"></div>
       </main>
     </div>
@@ -250,6 +251,8 @@ function slOpen(on){const b=$("#slbox"),t=$("#slbtn");if(!b)return;b.hidden=!on;
 $("#slbtn").onclick=()=>slOpen($("#slbox").hidden);
 document.addEventListener("click",e=>{const b=$("#slbox");if(b&&!b.hidden&&!e.target.closest(".slw"))slOpen(false);if(b&&!b.hidden&&e.target.closest("#slbox [data-open]"))slOpen(false);},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#slbox").hidden){slOpen(false);$("#slbtn").focus();}});
+$("#ftog").onclick=()=>{const o=$("#fbar").classList.toggle("open");$("#ftog").setAttribute("aria-expanded",String(o));};
+setInterval(()=>{const F=S.F||{},n=["origin","pos","nat","ent"].filter(k=>F[k]&&F[k]!=="ALL").length+["minH","minP"].filter(k=>+F[k]>0).length;const c=$("#fcount");if(c)c.textContent=n?"("+n+")":"";},800);
 $("#reset").onclick=()=>{S.F={origin:"ALL",pos:"ALL",minH:0,minP:0,nat:"ALL",ent:"ALL"};filters();list();};
 async function refresh(quiet){const [jog,me,st]=await Promise.all([window.hoop.portal.players(),window.hoop.portal.me(),window.hoop.ready]);
   S.email=(st&&st.session&&st.session.user&&st.session.user.email)||"";
