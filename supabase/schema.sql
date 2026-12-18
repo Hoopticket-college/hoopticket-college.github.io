@@ -45,7 +45,7 @@ create or replace function public.can_read(col text) returns boolean
 language sql stable set search_path = public as $$
   select public.is_staff() and (
        col in ('jogadores','treinadores','membros','definicoes','inscricoes','chat')
-    or (col = 'revisoes' and public.is_admin())
+    or (col in ('revisoes','privado') and public.is_admin())
     or (col ~ '^tarefas/[^/]+/itens$' and (public.is_admin() or col = 'tarefas/' || auth.uid()::text || '/itens'))
   ) $$;
 create or replace function public.can_write(col text, doc_id text) returns boolean
@@ -53,7 +53,7 @@ language sql stable set search_path = public as $$
   select public.is_staff() and (
        col in ('jogadores','treinadores','inscricoes')
     or (col = 'membros' and (doc_id = auth.uid()::text or public.is_admin()))
-    or (col in ('definicoes','revisoes') and public.is_admin())
+    or (col in ('definicoes','revisoes','privado') and public.is_admin())
     or (col = 'tarefas/' || auth.uid()::text || '/itens')
     or (col = 'chat' and doc_id like auth.uid()::text || '\_%')          -- team chat: only your own messages
   ) $$;
@@ -284,7 +284,7 @@ do $$ begin
     execute 'drop policy if exists documentos_staff_read on storage.objects';
     execute 'drop policy if exists documentos_admin_insert on storage.objects';
     execute 'drop policy if exists documentos_admin_delete on storage.objects';
-    execute $p$create policy documentos_staff_read on storage.objects for select to authenticated using (bucket_id = 'documentos' and public.is_staff())$p$;
+    execute $p$create policy documentos_staff_read on storage.objects for select to authenticated using (bucket_id = 'documentos' and public.is_staff() and (name not like 'admin/%' or public.is_admin()))$p$;
     execute $p$create policy documentos_admin_insert on storage.objects for insert to authenticated with check (bucket_id = 'documentos' and public.is_admin())$p$;
     execute $p$create policy documentos_admin_delete on storage.objects for delete to authenticated using (bucket_id = 'documentos' and public.is_admin())$p$;
   end if;

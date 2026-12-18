@@ -612,24 +612,24 @@ function viewOverview(){
       el("div",{class:"ovcol",style:"grid-template-rows:minmax(0,1fr) minmax(0,1fr)"}, bPortal, recursosOv()),
       el("div",{class:"ovcol",style:"grid-template-rows:minmax(0,1fr) minmax(0,1fr)"}, bSends, signupsOv())));
 }
-// Team documents: how-to manuals, the Hoopticket agreement, contracts. Stored as links (Google Drive, Dropbox…) in definicoes/recursos;
-// files are not uploaded here because the photo storage is public. Everyone on the team can open them; the admin adds and removes.
+// Team documents: manuals, the Hoopticket agreement, contracts. Links or files in the private "documentos" bucket.
+// Everyone on the team: definicoes/recursos. Admins only: privado/recursos (the database and the bucket's admin/ folder refuse interns).
 const REC_T = ["Manual","Hoopticket agreement","Contract","Other"];
 function recursosOv(){
-  const it = (S.recursos || []).slice().sort((a,b) => REC_T.indexOf(a.tipo) - REC_T.indexOf(b.tipo) || (a.titulo||"").localeCompare(b.titulo||""));
-  const salvar = itens => write(() => S.db.doc("definicoes/recursos").set({itens, atualizado:now(), por:S.uid||""}), "Documents saved", true);
+  const it = [...(S.recursos || []).map(x => ({...x, _adm:false})), ...(S.isOwner ? (S.recursosAdm || []).map(x => ({...x, _adm:true})) : [])].sort((a,b) => REC_T.indexOf(a.tipo) - REC_T.indexOf(b.tipo) || (a.titulo||"").localeCompare(b.titulo||""));
+  const salvar = (adm, itens) => write(() => S.db.doc(adm ? "privado/recursos" : "definicoes/recursos").set({itens:itens.map(({_adm, ...x}) => x), atualizado:now(), por:S.uid||""}), "Documents saved", true);
   const add = S.isOwner ? el("button",{class:"btn sm primary",type:"button",onclick:()=>recursoForm(salvar)},"+ Add") : null;
   const bx = box("Manuals & contracts", S.isOwner ? "How we work, the agreement and contracts. Drag files here to add them." : "How we work, the Hoopticket agreement and contracts.",
     !it.length ? vazio(S.isOwner ? "Drag your manuals, the Hoopticket agreement and contracts here, or press + Add." : "Nothing here yet.") :
     el("div",{}, REC_T.filter(t => it.some(x => x.tipo === t)).map(t => el("div",{},
       el("div",{class:"meta",style:"font:600 .72rem var(--body);text-transform:uppercase;letter-spacing:.06em;margin:8px 0 2px"}, t === "Other" ? "Other" : t+(t === "Hoopticket agreement" ? "" : "s")),
       it.filter(x => x.tipo === t).map(x => el("div",{class:"lrow",style:"cursor:default"},
-        x.ficheiro ? el("a",{href:"#",style:"color:inherit;text-decoration:none;min-width:0;grid-column:1 / 3",onclick:e=>{ e.preventDefault(); abrirDoc(x); }}, el("b",{}, x.titulo), el("span",{class:"meta",style:"display:block"}, (x.nota ? x.nota+" · " : "")+(x.nomeFicheiro ? x.nomeFicheiro+" · " : "")+"Open ↗"))
-          : el("a",{href:safeUrl(x.url) || "#",target:"_blank",rel:"noopener",style:"color:inherit;text-decoration:none;min-width:0;grid-column:1 / 3"}, el("b",{}, x.titulo), el("span",{class:"meta",style:"display:block"}, (x.nota ? x.nota+" · " : "")+"Open ↗")),
+        x.ficheiro ? el("a",{href:"#",style:"color:inherit;text-decoration:none;min-width:0;grid-column:1 / 3",onclick:e=>{ e.preventDefault(); abrirDoc(x); }}, el("b",{}, x.titulo), el("span",{class:"meta",style:"display:block"}, (x._adm ? "Admins only · " : "")+(x.nota ? x.nota+" · " : "")+(x.nomeFicheiro ? x.nomeFicheiro+" · " : "")+"Open ↗"))
+          : el("a",{href:safeUrl(x.url) || "#",target:"_blank",rel:"noopener",style:"color:inherit;text-decoration:none;min-width:0;grid-column:1 / 3"}, el("b",{}, x.titulo), el("span",{class:"meta",style:"display:block"}, (x._adm ? "Admins only · " : "")+(x.nota ? x.nota+" · " : "")+"Open ↗")),
         S.isOwner ? el("button",{class:"btn sm",type:"button","aria-label":"Remove "+x.titulo,title:"Remove",onclick:async ()=>{
           if (!confirm("Remove “"+x.titulo+"”?"+(x.ficheiro ? " The uploaded file is deleted too." : " The linked file itself is not deleted."))) return;
           if (x.ficheiro && window.hoop?.docs) { try { await window.hoop.docs.remove(x.ficheiro); } catch (e) { toast("The file could not be deleted: "+e.message); return; } }
-          salvar((S.recursos||[]).filter(y => y.id !== x.id)); }},"×") : el("span",{})))))),
+          salvar(x._adm, ((x._adm ? S.recursosAdm : S.recursos) || []).filter(y => y.id !== x.id)); }},"×") : el("span",{})))))),
     add);
   // Admins can drop files straight onto the box.
   if (S.isOwner) {
@@ -657,6 +657,7 @@ function recursoForm(salvar, inicial){
   const titF = field("Title", el("input",{id:"r-tit",autocomplete:"off",placeholder:"e.g. Intern manual, Player agreement 2026"}), "full");
   const tipoF = field("Type", sel("r-tipo", REC_T.map(t => ({v:t,l:t})), "Manual"));
   const notaF = field("Note (optional)", el("input",{id:"r-nota",autocomplete:"off",placeholder:"e.g. signed copy, version 2"}));
+  const visF = field("Who can see it", sel("r-vis", [{v:"all",l:"Everyone on the team"},{v:"adm",l:"Admins only"}], "all"));
   const juntar = fs => {
     for (const f of fs) {
       if (f.size > 25*1024*1024) { toast(f.name+" is larger than 25 MB"); continue; }
@@ -680,25 +681,25 @@ function recursoForm(salvar, inicial){
     ondrop:e=>{ e.preventDefault(); drop.classList.remove("on"); juntar([...(e.dataTransfer?.files || [])]); }},
     fileIn, el("b",{},"Drag files here"), el("span",{class:"meta"},"or click to choose · PDF, Word, PowerPoint, Excel, images · several at once"));
   sheet("Add documents", el("div",{class:"fields"},
-    drop, lista, linkF, titF, tipoF, notaF,
+    drop, lista, linkF, titF, tipoF, notaF, visF,
     el("p",{class:"hint full",style:"margin:0"},"Uploaded files are private: only the team can open them (max. 25 MB each).")),
   async () => {
-    const nota = val("r-nota");
+    const nota = val("r-nota"), adm = val("r-vis") === "adm", base = (adm ? S.recursosAdm : S.recursos) || [];
     if (files.length) {
       if (!window.hoop?.docs) { toast("Uploading is not available here."); return; }
       if (files.some(x => !x.titulo.trim())) { toast("Give every file a title"); return; }
       const novos = [];
       for (const [i,x] of files.entries()) {
         toast("Uploading "+(i+1)+" of "+files.length+"…");
-        try { novos.push({id:Math.random().toString(36).slice(2,10), titulo:x.titulo.trim(), tipo:x.tipo, nota, criado:now(), ficheiro:await window.hoop.docs.upload(x.f), nomeFicheiro:x.f.name}); }
+        try { novos.push({id:Math.random().toString(36).slice(2,10), titulo:x.titulo.trim(), tipo:x.tipo, nota, criado:now(), ficheiro:await window.hoop.docs.upload(x.f, adm), nomeFicheiro:x.f.name}); }
         catch (e) { toast("Upload failed for "+x.f.name+": "+e.message); if (!novos.length) return; break; }
       }
-      await salvar([...(S.recursos||[]), ...novos]); closeModal(); return;
+      await salvar(adm, [...base, ...novos]); closeModal(); return;
     }
     const titulo = val("r-tit"), url = val("r-url");
     if (!/^https:\/\/\S+$/i.test(url)) { toast("Drag in files or paste a link that starts with https://"); return; }
     if (!titulo) { toast("Add a title"); return; }
-    await salvar([...(S.recursos||[]), {id:Math.random().toString(36).slice(2,10), titulo, tipo:val("r-tipo"), nota, criado:now(), url}]); closeModal();
+    await salvar(adm, [...base, {id:Math.random().toString(36).slice(2,10), titulo, tipo:val("r-tipo"), nota, criado:now(), url}]); closeModal();
   });
   if (inicial && inicial.length) juntar(inicial);
 }
@@ -2107,6 +2108,7 @@ render();
     const rc = s.docs.find(x => x.id === "recursos"); S.recursos = rc && Array.isArray((rc.data()||{}).itens) ? rc.data().itens : [];
     const e = s.docs.find(x => x.id === "equipa"); const ed = e ? (e.data()||{}) : {}; const sl = ed.slots; if (Array.isArray(sl) && sl.length) S.slots = sl;
     S.gestores = Array.isArray(ed.gestores) ? ed.gestores : []; mgrSync(); autoSlots(); renderSoft(); }, () => {});
+  if (S.isOwner) db.collection("privado").onSnapshot(s => { const r = s.docs.find(x => x.id === "recursos"); S.recursosAdm = r && Array.isArray((r.data()||{}).itens) ? r.data().itens : []; renderSoft(); }, () => {});
   subTar(S.uid);
   db.collection("inscricoes").onSnapshot(s => { S.insc = map(s); renderSoft(); }, () => {});
   db.collection("membros").onSnapshot(s => { s.docs.forEach(d => { S.membros[d.id] = d.data()||{}; if (S.isOwner) subTar(d.id); }); autoSlots(); loadNames(); renderSoft(); }, () => {});
